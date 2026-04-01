@@ -1,7 +1,7 @@
 ---
 name: chronos
 description: |
-  Use this skill when the user asks to schedule a command, set up a cron job, create a recurring task, schedule a one-off task, list scheduled jobs, search for scheduled jobs, enable or disable a job, or remove a scheduled job. Trigger phrases include: "schedule this", "run this every", "set a cron job", "remind me", "run this tomorrow", "run this at", "list my cron jobs", "what's scheduled", "remove that job", "disable that job". Also trigger when you (as an LLM) need to schedule a command to run later — for example, retrying after a rate limit, running a task at a specific time, or scheduling a follow-up action.
+  Use this skill when the user asks to schedule a command, set up a cron job, create a recurring task, schedule a one-off task, list scheduled jobs, search for scheduled jobs, enable or disable a job, or remove a scheduled job. Trigger phrases include: "schedule this", "run this every", "set a cron job", "remind me", "run this tomorrow", "run this at", "list my cron jobs", "what's scheduled", "remove that job", "disable that job". Also trigger when you (as an LLM) need to schedule a command to run later — for example, retrying after a rate limit, running a task at a specific time, or scheduling a follow-up action. When the scheduled task involves running a Claude prompt, use the `chronos:schedule-prompt` skill for that part.
 ---
 
 # Chronos
@@ -113,4 +113,5 @@ When you (as an LLM) need to defer work to a later time — for example, retryin
 
 1. Always use `--source claude` so the user can see what you scheduled
 2. Always use `--id` with a clear name describing the purpose
-3. Inform the user what you scheduled and why
+3. For Claude prompts, use the `chronos:schedule-prompt` skill
+4. Inform the user what you scheduled and why
