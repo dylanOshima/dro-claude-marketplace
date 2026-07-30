@@ -4,10 +4,11 @@ A LAN design system **is** a block of `--lan-*` overrides in `:root`. The contra
 in `vendor/lan-ui/src/styles.css`. Override tokens in `:root`; per-component tokens
 restyle the whole fleet at once. Never invent tokens — only set ones defined below.
 
-## Studio controls → tokens
+## Identity levers → tokens
 
-The studio exposes the identity-defining levers. Each control (see `lib/tokens.mjs`
-`CONTROLS`) writes one or more tokens:
+The identity-defining levers (see `lib/tokens.mjs` — `CONTROLS`, `BASE_PRESETS`,
+`FONT_STACKS`) each map to one or more tokens. You set them by writing `theme.css`; the
+studio injects it live. The levers:
 
 | Control | Tokens it sets |
 |---|---|
@@ -19,8 +20,7 @@ The studio exposes the identity-defining levers. Each control (see `lib/tokens.m
 | Density | `--lan-card-pad`, `--lan-page-gutter` |
 | Success/Warning/Danger/Info | `--lan-success` / `--lan-warning` / `--lan-danger` / `--lan-info` |
 
-Anything not exposed as a control is reachable through the studio's **raw `--lan-*`**
-textarea, or by writing it straight into the exported `theme.css`.
+Any other token in the contract below is fair game — write it straight into `theme.css`.
 
 ## The full contract (reference)
 

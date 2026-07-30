@@ -19,7 +19,7 @@ const args = Object.fromEntries(
 const target = path.resolve(args.target);
 const origin = args.origin || "http://localhost:6006";
 const story = args.story || "examples-gds-project--page";
-const themePath = args.theme || path.join(LAN, "studio", "generated", "theme.css");
+const themePath = args.theme || path.join(LAN, "studio-public", "theme.css");
 const theme = cssToTheme(readFileSync(themePath, "utf8"));
 
 function loadChromium() {

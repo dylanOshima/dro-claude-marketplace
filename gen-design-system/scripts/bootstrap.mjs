@@ -2,10 +2,24 @@
 // same-origin into lan-ui's Storybook static dir, and start (or reuse) OUR Storybook.
 // Prints JSON { origin, storybookPid, studioUrl } on success.
 import { spawn, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import http from "node:http";
+import { buildTheme, defaultState, themeToCss } from "../lib/tokens.mjs";
+
+const DEFAULT_PANEL = `<!doctype html><meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 18px; }
+  h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: 0 0 10px; }
+  p { font-size: 13px; line-height: 1.55; opacity: .82; }
+</style>
+<h1>gen-design-system</h1>
+<p>This panel is Claude's. As your design takes shape it'll show the palette, the current
+direction, accessibility checks, and what's next.</p>
+<p>Watch the preview on the right — choose a layout up top.</p>
+`;
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); // gen-design-system/
 const LAN = path.join(ROOT, "vendor", "lan-ui");
@@ -32,11 +46,15 @@ if (!existsSync(path.join(LAN, "package.json"))) {
 // 2. deps
 if (!existsSync(path.join(LAN, "node_modules"))) run("npm", ["ci"], LAN);
 
-// 3. deploy the studio same-origin (studio.html imports ./tokens.mjs)
+// 3. deploy the studio same-origin; seed the two files Claude drives (theme + panel).
+//    Seed only if absent so re-bootstrapping never clobbers Claude's in-progress work.
 const pub = path.join(LAN, "studio-public");
 mkdirSync(pub, { recursive: true });
 cpSync(path.join(ROOT, "assets", "studio.html"), path.join(pub, "studio.html"));
-cpSync(path.join(ROOT, "lib", "tokens.mjs"), path.join(pub, "tokens.mjs"));
+const themeFile = path.join(pub, "theme.css");
+if (!existsSync(themeFile)) writeFileSync(themeFile, themeToCss(buildTheme(defaultState())));
+const panelFile = path.join(pub, "panel.html");
+if (!existsSync(panelFile)) writeFileSync(panelFile, DEFAULT_PANEL);
 
 // 4. seed the project-preview story if the skill hasn't generated one yet
 const gen = path.join(LAN, "studio", "generated");

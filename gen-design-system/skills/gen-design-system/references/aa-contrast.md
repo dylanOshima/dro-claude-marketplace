@@ -9,8 +9,8 @@ the same bar.
 - **Normal text:** contrast ratio ≥ **4.5:1** against its background.
 - **Large text** (≥ 24px, or ≥ 18.66px bold): ≥ **3:1**.
 
-`lib/tokens.mjs` exports `contrastRatio(fg, bg)` and `passesAA(ratio, large?)`. The studio
-shows a live readout for the three pairs that break most often.
+`lib/tokens.mjs` exports `contrastRatio(fg, bg)` and `passesAA(ratio, large?)`. Compute the
+three pairs that break most often and show them in the studio panel (`panel.html`).
 
 ## Pairs the studio checks
 
