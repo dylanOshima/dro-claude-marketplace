@@ -1,3 +1,6 @@
 [submodule "pool-party"]
 	path = pool-party
 	url = git@github.com:dylanOshima/pool-party.git
+[submodule "gen-design-system/vendor/lan-ui"]
+	path = gen-design-system/vendor/lan-ui
+	url = git@github.com:dylanOshima/lan-ui.git

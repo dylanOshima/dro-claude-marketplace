@@ -44,6 +44,14 @@
       "author": {
         "name": "droshima"
       }
+    },
+    {
+      "name": "gen-design-system",
+      "description": "Interview-driven, live-previewed LAN-UI design system generator that scaffolds your project.",
+      "source": "./gen-design-system",
+      "author": {
+        "name": "droshima"
+      }
     }
   ]
 }

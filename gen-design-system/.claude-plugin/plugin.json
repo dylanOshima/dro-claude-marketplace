@@ -1,0 +1,6 @@
+{
+  "name": "gen-design-system",
+  "description": "Generate a unique, personalized LAN-UI design system — interview, live web+mobile preview on real components, then scaffold the current project with it.",
+  "version": "0.1.0",
+  "author": { "name": "droshima" }
+}
