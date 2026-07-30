@@ -1,0 +1,161 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>gen-design-system studio</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
+  #controls { overflow-y: auto; padding: 16px; border-right: 1px solid #8883; }
+  #controls h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: 18px 0 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px 0; }
+  .row label { font-size: 13px; }
+  .row input[type=color] { inline-size: 44px; block-size: 26px; padding: 0; }
+  #stage { display: flex; gap: 24px; align-items: flex-start; overflow: auto; padding: 24px; background: #7771; }
+  .frame { border: 1px solid #8884; border-radius: 8px; overflow: hidden; background: #fff; }
+  .frame .cap { font: 12px system-ui; padding: 4px 8px; opacity: .6; }
+  .frame.desktop { width: 576px; height: 405px; }              /* 1280*.45 x 900*.45 */
+  .frame.desktop iframe { width: 1280px; height: 900px; border: 0; transform: scale(.45); transform-origin: top left; }
+  .frame.mobile { width: 390px; height: 720px; }
+  .frame.mobile iframe { width: 390px; height: 694px; border: 0; }
+  #css { width: 100%; height: 130px; font: 12px ui-monospace, monospace; margin-top: 6px; }
+  .aa { font: 12px system-ui; margin: 3px 0; }
+  .aa.pass::before { content: "\2713 "; color: #15803d; } .aa.fail::before { content: "\2717 "; color: #b91c1c; }
+  button { cursor: pointer; }
+  #status { font: 12px system-ui; opacity: .7; margin-left: 6px; }
+</style>
+
+<div id="controls">
+  <div class="row"><strong>Studio</strong>
+    <select id="page">
+      <option value="examples-gds-project--page">Project</option>
+      <option value="examples-landing--page">Landing</option>
+      <option value="examples-article--page">Article</option>
+    </select>
+  </div>
+  <div class="row"><label>Starter</label><select id="starter"><option value="">—</option></select></div>
+  <div id="groups"></div>
+  <h2>Accessibility (AA)</h2><div id="aa"></div>
+  <h2>Export</h2>
+  <div class="row"><span><button id="copy">Copy theme CSS</button> <button id="save">Save</button></span></div>
+  <div id="status"></div>
+  <textarea id="css" readonly></textarea>
+</div>
+
+<div id="stage">
+  <div class="frame desktop"><div class="cap">Desktop &middot; 1280</div><iframe id="fd"></iframe></div>
+  <div class="frame mobile"><div class="cap">Mobile &middot; 390</div><iframe id="fm"></iframe></div>
+</div>
+
+<script type="module">
+  import { CONTROLS, FONT_STACKS, buildTheme, defaultState, themeToCss, contrastRatio, passesAA } from "./tokens.mjs";
+
+  const state = defaultState();
+  const inputs = {};
+  const frames = [document.getElementById("fd"), document.getElementById("fm")];
+  const storyUrl = (id) => `${location.origin}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`;
+  const read = (el, type) => (type === "toggle" ? el.checked : type === "range" ? Number(el.value) : el.value);
+
+  function inject(theme) {
+    for (const f of frames) {
+      const doc = f.contentDocument;
+      if (!doc) continue; // not loaded yet — iframe onload re-injects
+      for (const [k, v] of Object.entries(theme)) doc.documentElement.style.setProperty(k, v);
+    }
+  }
+
+  function renderAA(theme) {
+    const bg = theme["--lan-bg"];
+    const checks = [
+      ["Text on background", theme["--lan-text"], bg],
+      ["Muted on background", theme["--lan-text-muted"], bg],
+      ["On-accent on accent", theme["--lan-on-accent"], theme["--lan-accent"]],
+    ];
+    document.getElementById("aa").innerHTML = checks.map(([name, fg, b]) => {
+      const r = contrastRatio(fg, b);
+      return `<div class="aa ${passesAA(r) ? "pass" : "fail"}">${name} — ${r.toFixed(1)}:1</div>`;
+    }).join("");
+  }
+
+  function updateAll() {
+    const theme = buildTheme(state);
+    window.__GDS_THEME__ = theme;
+    inject(theme);
+    renderAA(theme);
+    document.getElementById("css").value = themeToCss(theme);
+  }
+
+  function syncInputs() {
+    for (const c of CONTROLS) {
+      const el = inputs[c.id];
+      if (!el) continue;
+      if (c.type === "toggle") el.checked = !!state[c.id];
+      else el.value = state[c.id];
+    }
+  }
+
+  // Build controls (data-driven from CONTROLS)
+  const groups = {};
+  for (const c of CONTROLS) (groups[c.group] ??= []).push(c);
+  const gEl = document.getElementById("groups");
+  for (const [group, items] of Object.entries(groups)) {
+    gEl.insertAdjacentHTML("beforeend", `<h2>${group}</h2>`);
+    for (const c of items) {
+      const row = document.createElement("div"); row.className = "row";
+      const label = document.createElement("label"); label.textContent = c.label; row.appendChild(label);
+      let input;
+      if (c.type === "color") input = Object.assign(document.createElement("input"), { type: "color", value: c.default });
+      else if (c.type === "range") input = Object.assign(document.createElement("input"), { type: "range", min: c.min, max: c.max, step: c.step, value: c.default });
+      else if (c.type === "toggle") input = Object.assign(document.createElement("input"), { type: "checkbox", checked: c.default });
+      else {
+        input = document.createElement("select");
+        const opts = c.type === "font" ? Object.keys(FONT_STACKS) : c.options;
+        for (const o of opts) input.add(new Option(o, o));
+        input.value = c.default;
+      }
+      inputs[c.id] = input;
+      input.addEventListener("input", () => { state[c.id] = read(input, c.type); updateAll(); });
+      row.appendChild(input);
+      gEl.appendChild(row);
+    }
+  }
+
+  // Optional starters (deployed by the skill as starters.json: [{ name, controls }])
+  fetch("./starters.json").then((r) => (r.ok ? r.json() : [])).then((starters) => {
+    const sel = document.getElementById("starter");
+    starters.forEach((s, i) => sel.add(new Option(s.name, String(i))));
+    sel.addEventListener("change", () => {
+      const s = starters[Number(sel.value)];
+      if (!s) return;
+      Object.assign(state, s.controls || {});
+      syncInputs();
+      updateAll();
+    });
+  }).catch(() => {});
+
+  // Preview page switch (+ re-inject on every load)
+  const pageSel = document.getElementById("page");
+  function loadPage() {
+    const url = storyUrl(pageSel.value);
+    for (const f of frames) { f.onload = updateAll; f.src = url; }
+  }
+  pageSel.addEventListener("change", loadPage);
+
+  // Export
+  const status = document.getElementById("status");
+  document.getElementById("copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById("css").value);
+    status.textContent = "Copied theme CSS to clipboard.";
+  });
+  document.getElementById("save").addEventListener("click", async () => {
+    try {
+      const res = await fetch("/gds/save-theme", { method: "POST", headers: { "content-type": "text/css" }, body: document.getElementById("css").value });
+      if (!res.ok) throw new Error(String(res.status));
+      status.textContent = "Saved — tell Claude to export.";
+    } catch {
+      try { await navigator.clipboard.writeText(document.getElementById("css").value); } catch {}
+      status.textContent = "Copied theme CSS — paste it to Claude to export.";
+    }
+  });
+
+  loadPage();
+  updateAll();
+</script>
