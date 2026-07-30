@@ -45,7 +45,7 @@ function upsertPkg(target, depSpec, kind) {
     pkg.dependencies["react-dom"] ??= "^19";
     pkg.devDependencies = {
       ...(pkg.devDependencies || {}),
-      vite: "^6", "@vitejs/plugin-react": "^6", typescript: "^5",
+      vite: "^8", "@vitejs/plugin-react": "^6", typescript: "^5",
       "@types/react": "^19", "@types/react-dom": "^19",
     };
     pkg.scripts = { ...(pkg.scripts || {}), dev: "vite", build: "vite build" };
