@@ -1,14 +1,18 @@
 // Studio smoke test. Uses the vendored lan-ui's playwright. Requires a running Storybook
 // serving the studio same-origin (start it with scripts/bootstrap.mjs first).
 // Usage: GDS_ORIGIN=http://localhost:6006 node gen-design-system/test/studio.smoke.mjs
-import { chromium } from "../vendor/lan-ui/node_modules/playwright/index.js";
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+
+// Use the vendored lan-ui's playwright (CommonJS) without adding it as a plugin dep.
+const require = createRequire(import.meta.url);
+const { chromium } = require("../vendor/lan-ui/node_modules/playwright");
 
 const origin = process.env.GDS_ORIGIN || "http://localhost:6006";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
-  await page.goto(`${origin}/studio.html`, { waitUntil: "networkidle" });
+  await page.goto(`${origin}/studio.html`, { waitUntil: "load" });
 
   // both preview iframes point at a real story
   await page.waitForFunction(() => {
