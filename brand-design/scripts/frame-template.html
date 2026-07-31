@@ -249,11 +249,43 @@
     }
     .token-item .token-name { color: var(--text-tertiary); font-family: monospace; font-size: 0.7rem; }
     .token-item .token-value { color: var(--text-primary); font-weight: 500; margin-top: 0.25rem; }
+
+    /* ===== PHASE STEPPER ===== */
+    .stepper { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; }
+    .stepper .step { color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stepper .step + .step::before { content: '→'; margin-right: 0.5rem; color: var(--text-tertiary); }
+    .stepper .step.active { color: var(--accent); font-weight: 600; }
+    .stepper .phase-mode { margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+      background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.65rem;
+      text-transform: uppercase; letter-spacing: 0.05em; }
+    .stepper .phase-mode:empty { display: none; }
+
+    /* ===== GALLERY (N-up divergent comparison) ===== */
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .gallery-item { background: var(--bg-secondary); border: 2px solid var(--border);
+      border-radius: 12px; padding: 1rem; cursor: pointer; transition: all 0.15s ease; }
+    .gallery-item:hover { border-color: var(--accent); }
+    .gallery-item.selected { border-color: var(--selected-border); background: var(--selected-bg); }
+    .gallery-item h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+
+    /* ===== SELECTABLE CHIPS (mix-and-match) ===== */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+    .chip { border: 2px solid var(--border); border-radius: 999px; padding: 0.3rem 0.75rem;
+      font-size: 0.8rem; cursor: pointer; background: var(--bg-secondary); transition: all 0.15s ease; }
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected { border-color: var(--selected-border); background: var(--selected-bg); color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>Brandy</h1>
+    <nav id="phase-stepper" class="stepper" aria-label="Design phase">
+      <span class="step" data-step="discover">Discover</span>
+      <span class="step" data-step="define">Define</span>
+      <span class="step" data-step="develop">Develop</span>
+      <span class="step" data-step="deliver">Deliver</span>
+      <span id="phase-mode" class="phase-mode"></span>
+    </nav>
     <div class="status">Connected</div>
   </div>
 

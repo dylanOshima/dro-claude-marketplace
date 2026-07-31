@@ -115,5 +115,28 @@
     computeSelectionSummary
   };
 
+  // Read a hidden phase marker in the content fragment and reflect it in the header stepper.
+  function applyPhaseMarker() {
+    const stepper = document.getElementById('phase-stepper');
+    if (!stepper) return;
+    stepper.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const modeEl = document.getElementById('phase-mode');
+    if (modeEl) modeEl.textContent = '';
+    const marker = document.querySelector('[data-phase-marker]');
+    if (!marker) return;
+    const phase = marker.dataset.phase;
+    const mode = marker.dataset.mode;
+    if (phase) {
+      const step = stepper.querySelector('.step[data-step="' + phase + '"]');
+      if (step) step.classList.add('active');
+    }
+    if (mode && modeEl) modeEl.textContent = mode;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyPhaseMarker);
+  } else {
+    applyPhaseMarker();
+  }
+
   connect();
 })();
