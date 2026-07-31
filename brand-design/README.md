@@ -75,8 +75,12 @@ Generates specific assets from an existing brandy brand output.
 ## Requirements
 
 - **Node.js** — for the preview server and the LAN-UI engine scripts
-- The vendored **lan-ui** submodule — `git submodule update --init` (Diamond-2 studio, scaffold, proofs)
-- **npm** — for the studio/proofs (`npm ci` in `vendor/lan-ui`, which brings in Storybook + Playwright)
+- **git** + **npm** — the Diamond-2 studio auto-provisions the vendored **lan-ui** submodule
+  on first use: `scripts/bootstrap.mjs` runs `git submodule update --init --recursive` and
+  `npm ci` in `vendor/lan-ui` (Storybook + Playwright) itself if they're missing. No manual
+  setup needed, but the machine must have git access to the `lan-ui` repo. First run is slow
+  (deps download, hundreds of MB); cached afterward. Diamond 1 and token/logo export never
+  touch the submodule.
 - **librsvg** (`brew install librsvg`) or **Inkscape** — for SVG-to-PNG icon export
 - **jq** — for JSON processing in export scripts
 
