@@ -54,6 +54,12 @@ brand/
 └── README.md
 ```
 
+**Live LAN-UI prototypes:** in Diamond 2 (Develop), prototypes render on **real LAN-UI
+components** in a live Storybook studio (web + mobile), styled by the brand via `--lan-*`
+token overrides — not hand-written mockups. The portable `brand/` export above is always the
+canonical deliverable; as an **opt-in** final step, brandy can also scaffold LAN-UI directly
+into your project (component library wired in, theme applied, preview proofs exported).
+
 ### `/brandy:generate`
 
 Generates specific assets from an existing brandy brand output.
@@ -68,7 +74,9 @@ Generates specific assets from an existing brandy brand output.
 
 ## Requirements
 
-- **Node.js** — for the preview server
+- **Node.js** — for the preview server and the LAN-UI engine scripts
+- The vendored **lan-ui** submodule — `git submodule update --init` (Diamond-2 studio, scaffold, proofs)
+- **npm** — for the studio/proofs (`npm ci` in `vendor/lan-ui`, which brings in Storybook + Playwright)
 - **librsvg** (`brew install librsvg`) or **Inkscape** — for SVG-to-PNG icon export
 - **jq** — for JSON processing in export scripts
 
