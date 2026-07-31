@@ -15,13 +15,13 @@ const DEFAULT_PANEL = `<!doctype html><meta charset="utf-8">
   h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: 0 0 10px; }
   p { font-size: 13px; line-height: 1.55; opacity: .82; }
 </style>
-<h1>gen-design-system</h1>
+<h1>brandy</h1>
 <p>This panel is Claude's. As your design takes shape it'll show the palette, the current
 direction, accessibility checks, and what's next.</p>
 <p>Watch the preview on the right — choose a layout up top.</p>
 `;
 
-const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); // gen-design-system/
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); // brand-design/ (plugin root)
 const LAN = path.join(ROOT, "vendor", "lan-ui");
 const BASE_PORT = Number(process.env.GDS_PORT || 6006);
 

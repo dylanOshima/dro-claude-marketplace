@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { LANPage, LANHeader, LANText, LANButton, LANCard, LANBadge, LANGrid, LANRow, LANColumn } from "@dylan/lan-ui";
 
-// Seed project-preview page for the gen-design-system studio.
+// Seed project-preview page for the brandy studio.
 // bootstrap.mjs deploys this into vendor/lan-ui/studio/generated/; the skill later overwrites it
 // with generated, personality-fit components composed for the user's project.
 function GDSProject() {
