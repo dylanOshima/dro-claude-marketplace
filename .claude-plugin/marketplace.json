@@ -23,7 +23,7 @@
     },
     {
       "name": "brandy",
-      "description": "Interactive brand creation and design system generation for web and mobile apps.",
+      "description": "Interactive brand creation and design system generation — brand strategy, live LAN-UI component prototypes, and portable token/logo export.",
       "source": "./brand-design",
       "author": {
         "name": "droshima"
@@ -41,14 +41,6 @@
       "name": "chronos",
       "description": "Schedule and manage cron jobs and one-off tasks using natural language.",
       "source": "./chronos",
-      "author": {
-        "name": "droshima"
-      }
-    },
-    {
-      "name": "gen-design-system",
-      "description": "Interview-driven, live-previewed LAN-UI design system generator that scaffolds your project.",
-      "source": "./gen-design-system",
       "author": {
         "name": "droshima"
       }
