@@ -10,6 +10,7 @@ A curated marketplace of Claude Code skills and plugins.
 | [remember-that](./remember-that) | Reflect on sessions and persist learnings to the right documentation |
 | [brandy](./brand-design) | Brand creation + design system generation — strategy, live LAN-UI component prototypes, portable token/logo export |
 | [promptly](./promptly) | Prompt engineering workbench - generate, evaluate, and iterate on prompts against validation datasets |
+| [visualize](./visualize) | Self-contained HTML visualizations — slide decks, dashboards, infographics, flowcharts, timelines, posters (local fork of [careerhackeralex/visualize](https://github.com/careerhackeralex/visualize), MIT) |
 
 ## Installation
 

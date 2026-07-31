@@ -44,6 +44,14 @@
       "author": {
         "name": "droshima"
       }
+    },
+    {
+      "name": "visualize",
+      "description": "Create beautiful, self-contained HTML visualizations from any content — slide decks, dashboards, infographics, flowcharts, timelines, cheat sheets, posters, and more.",
+      "source": "./visualize",
+      "author": {
+        "name": "careerhackeralex"
+      }
     }
   ]
 }
