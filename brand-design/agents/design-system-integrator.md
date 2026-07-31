@@ -56,6 +56,23 @@ SKILL Step 1).
    `bash ${CLAUDE_PLUGIN_ROOT}/scripts/generate-tokens.sh <tokens.json> <output-dir>/tokens`
 6. Show a summary preview of all outputs in the browser (screens carry `data-phase="deliver"`)
 7. Present the complete file listing to the user (including any files patched, for path A)
+8. **Optional — wire LAN-UI into the project (opt-in).** The `brand/` export above is the
+   primary, canonical deliverable. Ask the user whether they also want the project scaffolded
+   with LAN-UI (the component library the Develop prototypes were built on). If **yes**:
+   - First write `design-system.md` and `lan-ui-gaps.md` into
+     `${CLAUDE_PLUGIN_ROOT}/vendor/lan-ui/studio/generated/` (scaffold copies them).
+   - Scaffold + export proofs:
+     ```bash
+     node ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.mjs --target "$PWD" \
+       --theme "${CLAUDE_PLUGIN_ROOT}/vendor/lan-ui/studio-public/theme.css" \
+       --generated "${CLAUDE_PLUGIN_ROOT}/vendor/lan-ui/studio/generated"
+     node ${CLAUDE_PLUGIN_ROOT}/scripts/export-proofs.mjs --target "$PWD" --origin "<origin>"
+     ```
+     (`<origin>` is the studio origin from `bootstrap.mjs`.) Empty dir → minimal Vite + React
+     app; existing Vite/Next → integrated without touching config. If **no**, skip — the
+     `brand/` export stands alone.
+9. **Tear down the studio.** Stop the Storybook process started in Develop (the
+   `storybookPid` from `bootstrap.mjs`) as part of cleanup, alongside the WebSocket preview.
 
 **Output Directory Structure:**
 ```
