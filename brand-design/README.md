@@ -10,15 +10,32 @@ Brandy guides you through creating a complete brand identity and design system t
 
 ### `/brandy:bootstrap`
 
-Creates a brand and design system from scratch or by analyzing an existing codebase.
+Creates a brand and design system from scratch or by analyzing an existing codebase,
+following the **double-diamond** design process — diverge to explore, then converge to
+decide, once for the brand and once for the design.
 
 **Flow:**
-1. **Clarifier** — understands your product, audience, and goals
-2. **Brand Strategist** — defines positioning, personality, values, tone
-3. **Creative Director** — proposes 2-3 visual directions (shown in browser)
-4. **Designer** — applies the brand to realistic UI mockups
-5. **Design System Architect** — converts designs into tokens and component specs
-6. **System Integrator** — exports all deliverables
+
+*Diamond 1 — Brand*
+1. **Discover** *(diverge)* — the Clarifier explores your problem and brand space widely
+2. **Define** *(converge)* — the Brand Strategist co-creates candidate identities and, with
+   your sign-off, converges on one positioning/personality/tone
+
+*Diamond 2 — Design*
+3. **Develop** *(diverge → converge)* — the Creative Director explores visual directions and
+   the Designer explores mockups; you converge by **mix-and-match** (e.g. one direction's
+   palette with another's typography)
+4. **Deliver** *(converge)* — the Design System Architect systematizes tokens/components and
+   the System Integrator finishes
+
+Throughout, options are shown side-by-side in the browser and you riff with no fixed count
+until you're ready to converge. Each diamond closes with an explicit sign-off gate.
+
+**Finishing** — how deliverables land depends on your project:
+- **Existing codebase** *(you choose per-run)*: **(A)** patch your codebase directly (merge
+  tokens into Tailwind/theme/CSS-var files + a `MIGRATION.md`), or **(B)** generate
+  standalone output plus an `INTEGRATION.md` guide without touching your files.
+- **Greenfield**: writes a standalone `brand/` directory as the source of truth.
 
 **Output:**
 ```
