@@ -54,4 +54,24 @@ assert_eq "unarmed no-op emits nothing" "" "$out"
 assert_not_contains "unarmed no-op calls nothing" "$(cat "$MOCK_LOG")" "chronos"
 teardown_env
 
+# --- /afk off: armed with decision log ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s6.json"
+touch "$AFK_STATE_DIR/s6.lastcheck"
+echo "- decision A" > "$AFK_STATE_DIR/s6-decisions.md"
+out="$(stdin_json s6 UserPromptSubmit "/afk off" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "/afk off removes state" "$AFK_STATE_DIR/s6.json"
+assert_file_absent "/afk off removes marker" "$AFK_STATE_DIR/s6.lastcheck"
+assert_file_exists "/afk off keeps decision log" "$AFK_STATE_DIR/s6-decisions.md"
+assert_contains "/afk off cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s6"
+assert_contains "/afk off asks for summary" "$out" "s6-decisions.md"
+teardown_env
+
+# --- /afk off: unarmed (silent no-op) ---
+setup_env
+out="$(stdin_json s7 UserPromptSubmit "/afk off" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_eq "/afk off unarmed emits nothing" "" "$out"
+assert_not_contains "/afk off unarmed calls nothing" "$(cat "$MOCK_LOG")" "chronos"
+teardown_env
+
 report

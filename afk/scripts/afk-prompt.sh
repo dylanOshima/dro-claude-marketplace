@@ -19,10 +19,19 @@ disarm() {
   chronos remove "afk-resume-$AFK_SESSION_ID" >/dev/null 2>&1 || true
 }
 
+disarm_with_summary() {
+  [ -f "$state" ] || exit 0
+  disarm
+  if [ -s "$log" ]; then
+    jq -n --arg ctx "The user has returned from AFK. Read $log and begin your next reply with a concise summary of the work completed while AFK and the decisions recorded there." \
+      '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
+  fi
+  exit 0
+}
+
 case "$AFK_PROMPT" in
   "/afk off"*)
-    disarm
-    exit 0
+    disarm_with_summary
     ;;
   "/afk"* | *"<!-- afk:arm -->"*)
     mkdir -p "$AFK_STATE_DIR"
@@ -46,12 +55,6 @@ case "$AFK_PROMPT" in
     exit 0
     ;;
   *)
-    [ -f "$state" ] || exit 0
-    disarm
-    if [ -s "$log" ]; then
-      jq -n --arg ctx "The user has returned from AFK. Read $log and begin your next reply with a concise summary of the work completed while AFK and the decisions recorded there." \
-        '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
-    fi
-    exit 0
+    disarm_with_summary
     ;;
 esac
