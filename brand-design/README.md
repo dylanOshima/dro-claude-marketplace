@@ -23,8 +23,8 @@ decide, once for the brand and once for the design.
 
 *Diamond 2 — Design*
 3. **Develop** *(diverge → converge)* — the Creative Director explores visual directions and
-   the Designer explores mockups; you converge by **mix-and-match** (e.g. one direction's
-   palette with another's typography)
+   the Designer pressure-tests it on 1–2 light specimen surfaces; you converge by
+   **mix-and-match** (e.g. one direction's palette with another's typography)
 4. **Deliver** *(converge)* — the Design System Architect systematizes tokens/components and
    the System Integrator finishes
 
@@ -54,11 +54,9 @@ brand/
 └── README.md
 ```
 
-**Live LAN-UI prototypes:** in Diamond 2 (Develop), prototypes render on **real LAN-UI
-components** in a live Storybook studio (web + mobile), styled by the brand via `--lan-*`
-token overrides — not hand-written mockups. The portable `brand/` export above is always the
-canonical deliverable; as an **opt-in** final step, brandy can also scaffold LAN-UI directly
-into your project (component library wired in, theme applied, preview proofs exported).
+Ready for page-level design? [mocktail](../mocktail) takes this `brand/` export and
+develops the sitemap, real-component mockups, and interaction specs — run
+`/mocktail:bootstrap`.
 
 ### `/brandy:generate`
 
@@ -74,13 +72,7 @@ Generates specific assets from an existing brandy brand output.
 
 ## Requirements
 
-- **Node.js** — for the preview server and the LAN-UI engine scripts
-- **git** + **npm** — the Diamond-2 studio auto-provisions the vendored **lan-ui** submodule
-  on first use: `scripts/bootstrap.mjs` runs `git submodule update --init --recursive` and
-  `npm ci` in `vendor/lan-ui` (Storybook + Playwright) itself if they're missing. No manual
-  setup needed, but the machine must have git access to the `lan-ui` repo. First run is slow
-  (deps download, hundreds of MB); cached afterward. Diamond 1 and token/logo export never
-  touch the submodule.
+- **Node.js** — for the preview server and token-generation scripts
 - **librsvg** (`brew install librsvg`) or **Inkscape** — for SVG-to-PNG icon export
 - **jq** — for JSON processing in export scripts
 

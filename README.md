@@ -8,7 +8,8 @@ A curated marketplace of Claude Code skills and plugins.
 |--------|-------------|
 | [pool-party](./pool-party) | Feature idea → clarification → planning → DAG task breakdown → parallel agent swarm |
 | [remember-that](./remember-that) | Reflect on sessions and persist learnings to the right documentation |
-| [brandy](./brand-design) | Brand creation + design system generation — strategy, live LAN-UI component prototypes, portable token/logo export |
+| [brandy](./brand-design) | Brand creation + design system generation — strategy, visual identity, portable token/logo export |
+| [mocktail](./mocktail) | Brand → product design — sitemap, real-component mockups (LAN-UI studio), interaction states, per-page polish |
 | [promptly](./promptly) | Prompt engineering workbench - generate, evaluate, and iterate on prompts against validation datasets |
 | [visualize](./visualize) | Self-contained HTML visualizations — slide decks, dashboards, infographics, flowcharts, timelines, posters (local fork of [careerhackeralex/visualize](https://github.com/careerhackeralex/visualize), MIT) |
 

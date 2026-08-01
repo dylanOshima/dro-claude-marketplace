@@ -23,8 +23,16 @@
     },
     {
       "name": "brandy",
-      "description": "Interactive brand creation and design system generation — brand strategy, live LAN-UI component prototypes, and portable token/logo export.",
+      "description": "Interactive brand creation and design system generation — brand strategy, visual identity, and portable token/logo export.",
       "source": "./brand-design",
+      "author": {
+        "name": "droshima"
+      }
+    },
+    {
+      "name": "mocktail",
+      "description": "Turn a brand into a product design — sitemap, real-component mockups on the LAN-UI studio, interaction states, and per-page polish.",
+      "source": "./mocktail",
       "author": {
         "name": "droshima"
       }
