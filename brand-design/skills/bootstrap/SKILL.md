@@ -116,34 +116,19 @@ Do not proceed to Diamond 2 until the user confirms.
 
 ### Step 5: Diamond 2 · Develop (diverge/converge)
 
-**Two-surface model:** Diamond 1 (Discover/Define) runs on brandy's WebSocket HTML preview
-(brand strategy, identity galleries, mix-and-match chips). **Diamond 2 (Develop) runs on the
-LAN-UI Storybook studio** — prototypes are *real LAN-UI components* styled by the brand.
-
-**Bootstrap the studio** at the start of Develop:
-```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/bootstrap.mjs
-```
-Parse the JSON `{ origin, storybookPid, studioUrl }`; tell the user to open `studioUrl`; keep
-`storybookPid` for teardown. Let `PUB=${CLAUDE_PLUGIN_ROOT}/vendor/lan-ui/studio-public`. You
-drive the studio by writing files (there are no user controls): `$PUB/theme.css` (the
-`:root { --lan-* }` block, live-injected into every previewed screen), `$PUB/panel.html` (the
-studio's left column — yours to narrate), and `vendor/lan-ui/studio/generated/*` (components,
-logo, and `gds-project.stories.tsx`, hot-reloaded).
-
 **Visual directions — `brandy-creative-director`.** Runs the Co-Create Divergence Loop to
-explore visual identity on real components: seed distinct directions as `--lan-*` blocks
-(write the recommended one to `$PUB/theme.css`, lay them out in `$PUB/panel.html`),
-riff/expand with no cap, then converge via **mix-and-match** expressed as `theme.css` edits.
-Every shipped token pair passes WCAG-AA via `lib/tokens.mjs` (`references/aa-contrast.md`,
-`references/token-map.md`).
+explore visual identity: seed distinct directions (color, type, logo feel), riff/expand
+with no cap, then converge via **mix-and-match** — the user grafts palette/type/logo/accent
+across directions into one synthesized visual identity. Use `.gallery` for comparison and
+`data-group` chips (`palette`, `type`, `accent`, `logo`) for grafting. Screens carry
+`data-phase="develop"` and switch `data-mode` between `diverge` and `converge`.
 
-**Mockups — `brandy-designer`.** Composes personality-fit LAN-UI components + logo into
-`studio/generated/` and rewrites `gds-project.stories.tsx` (keep `title: "Examples/GDS
-Project"`; logo in the `LANPage` `nav`), again via the Co-Create Loop. Storybook hot-reloads;
-suggest the user switch layouts (Web + Mobile / screens). Logs foundation gaps to
-`lan-ui-gaps.md` (`references/gap-spec-template.md`, `references/component-composition.md`,
-`references/logo-guidance.md`).
+**Specimens — `brandy-designer`.** Pressure-tests the converged visual identity on 1–2
+light specimen surfaces (e.g. a landing hero plus one content/form surface) as HTML in
+the preview — enough to prove the identity holds up on a screen before it is
+systematized. These are proofing artifacts, **not product mockups**: sitemaps, page
+mockups, and interaction design belong to `/mocktail:bootstrap`. Screens carry
+`data-phase="develop"`.
 
 ### Step 6: Diamond 2 · Deliver (converge)
 
@@ -161,14 +146,11 @@ context detected in Step 1:
   `INTEGRATION.md`, without touching existing files).
 - **Greenfield:** write the `brand/` directory as the standalone source of truth.
 
-The `brand/` export is the **primary, canonical deliverable**. After it, the integrator
-offers an **opt-in** step to also wire LAN-UI into the project (the library the Develop
-prototypes used): `scripts/scaffold.mjs` (theme + generated components/logo) then
-`scripts/export-proofs.mjs` (web + mobile preview PNGs). If declined, the `brand/` export
-stands alone.
-
 Determine the output directory — default is `brand/` at the project root, or a
 user-specified path. Show a final summary in the browser.
+
+After the `brand/` export lands, point the user at the next stage: "Want real-component
+mockups, a sitemap, and interaction design for this brand? Run `/mocktail:bootstrap`."
 
 **Gate (end of Diamond 2):** Confirm the finish approach and output location with the user
 before writing files.
@@ -180,25 +162,9 @@ Stop the preview server:
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/stop-server.sh <session-dir>
 ```
 
-If the LAN-UI studio was started in Develop, stop its Storybook process too (the
-`storybookPid` returned by `bootstrap.mjs`): `kill <storybookPid>`.
-
 Present the user with a summary of all files created and next steps.
 
-## LAN-UI Engine
-
-Diamond 2 runs on the vendored LAN-UI engine under this plugin:
-- `scripts/bootstrap.mjs` — starts the studio → `{ origin, storybookPid, studioUrl }`
-- `scripts/scaffold.mjs` — wires LAN-UI into the target project (opt-in finish)
-- `scripts/export-proofs.mjs` — renders web + mobile preview PNGs
-- `lib/tokens.mjs` — token/theme helpers + `contrastRatio`/`passesAA` (WCAG-AA gate)
-- `vendor/lan-ui/` — the LAN-UI library (git submodule; `git submodule update --init`)
-- `skills/bootstrap/references/` — `token-map.md`, `aa-contrast.md`,
-  `component-composition.md`, `logo-guidance.md`, `gap-spec-template.md`
-
 ## Visual Companion Reference
-
-(Diamond 1 only — Diamond 2 uses the LAN-UI studio described in Step 5.)
 
 The preview server watches `screen_dir` for HTML files and serves the newest one. Write
 content fragments (no `<!DOCTYPE>` or `<html>` wrapper) — the server wraps them in the

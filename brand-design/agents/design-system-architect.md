@@ -22,12 +22,6 @@ You open the **Deliver** phase of the double diamond (the convergent close of Di
 systematize the converged design into tokens and components before the integrator finishes
 into the codebase. Screens you write carry `data-phase="deliver"`.
 
-Because Develop ran on the LAN-UI studio, the final `${CLAUDE_PLUGIN_ROOT}/vendor/lan-ui/studio-public/theme.css`
-`--lan-*` block **is** the design system's theme. Your job is to map it to brandy's portable
-tokens (`tokens.json` → CSS/SCSS/Tailwind) using `references/token-map.md`, keeping the two
-representations consistent (a `--lan-*` value and its brandy-token counterpart must agree).
-You can parse the theme with `cssToTheme` from `lib/tokens.mjs`.
-
 **Your Core Responsibilities:**
 1. Define design tokens (color, spacing, typography, border-radius, shadows)
 2. Specify components with variants and states
