@@ -52,6 +52,7 @@ assert_file_absent "disarm removes state" "$AFK_STATE_DIR/s4.json"
 assert_file_absent "disarm removes marker" "$AFK_STATE_DIR/s4.lastcheck"
 assert_file_exists "decision log kept" "$AFK_STATE_DIR/s4-decisions.md"
 assert_contains "disarm cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s4"
+assert_contains "disarm cancels cron-fallback cleanup job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s4-cleanup"
 assert_contains "disarm asks for summary" "$out" "s4-decisions.md"
 teardown_env
 

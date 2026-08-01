@@ -52,20 +52,24 @@ case "$limit" in ''|*[!0-9]*) exit 0 ;; esac
 pct=$(( total * 100 / limit ))
 [ "$pct" -ge "$THRESHOLD" ] || exit 0
 
-# Minutes until the block resets, +2 minutes of slack. "now + N minutes"
-# is the one format the at(1) backend behind chronos always accepts.
-mins=2
+# Schedule for the block's reset moment +2 minutes of slack, as an absolute
+# local "YYYY-MM-DD HH:MM" — the only reliably parsed one-off format
+# (chronos parses schedules itself via chrono-english; relative forms like
+# "now + N minutes" or "in N minutes" are rejected before reaching at(1)).
+now_epoch="$(date +%s)"
+target=$(( now_epoch + 120 ))
 if [ -n "$end" ]; then
   ts="${end%Z}"
   ts="${ts%.*}"
   end_epoch="$(date -j -u -f '%Y-%m-%dT%H:%M:%S' "$ts" +%s 2>/dev/null || echo 0)"
-  now_epoch="$(date +%s)"
   if [ "$end_epoch" -gt "$now_epoch" ]; then
-    mins=$(( (end_epoch - now_epoch) / 60 + 2 ))
+    target=$(( end_epoch + 120 ))
   fi
 fi
+at_time="$(date -r "$target" '+%Y-%m-%d %H:%M' 2>/dev/null)" || exit 0
+[ -n "$at_time" ] || exit 0
 
-chronos add "now + $mins minutes" \
+chronos add "$at_time" \
   "\"$SCRIPT_DIR/resume-pane.sh\" $pane $AFK_SESSION_ID" \
   --id "afk-resume-$AFK_SESSION_ID" --source claude --force \
   >/dev/null 2>&1 || exit 0

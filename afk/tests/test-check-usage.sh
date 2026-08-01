@@ -42,7 +42,10 @@ arm n4 '"%7"' false
 stdin_json n4 PostToolUse | bash "$SCRIPTS_DIR/check-usage.sh"
 log_content="$(cat "$MOCK_LOG")"
 canonical_scripts_dir="$(cd "$SCRIPTS_DIR" && pwd)"
-assert_contains "schedules via chronos" "$log_content" "chronos add now + "
+# chronos one-offs only parse absolute times (chrono-english); the fixture's
+# endTime 2099-01-01T05:00:00Z + 2min slack, rendered in local time.
+expected_at="$(date -r $(( $(date -j -u -f '%Y-%m-%dT%H:%M:%S' '2099-01-01T05:00:00' +%s) + 120 )) '+%Y-%m-%d %H:%M')"
+assert_contains "schedules via chronos at absolute local time" "$log_content" "chronos add $expected_at "
 assert_contains "targets resume-pane with quoted script path" "$log_content" "resume-pane.sh\" %7 n4"
 assert_contains "quotes wrap the full script path" "$log_content" "\"$canonical_scripts_dir/resume-pane.sh\""
 assert_contains "idempotent job id" "$log_content" "--id afk-resume-n4"

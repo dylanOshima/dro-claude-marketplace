@@ -14,6 +14,7 @@ assert_file_absent "removes state" "$AFK_STATE_DIR/e1.json"
 assert_file_absent "removes marker" "$AFK_STATE_DIR/e1.lastcheck"
 assert_file_exists "keeps decision log" "$AFK_STATE_DIR/e1-decisions.md"
 assert_contains "cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-e1"
+assert_contains "cancels cron-fallback cleanup job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-e1-cleanup"
 teardown_env
 
 # --- unarmed session ends: silent no-op ---

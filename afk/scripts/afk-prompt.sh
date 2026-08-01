@@ -17,6 +17,9 @@ log="$(afk_log_file)"
 disarm() {
   rm -f "$state" "$(afk_marker_file)"
   chronos remove "afk-resume-$AFK_SESSION_ID" >/dev/null 2>&1 || true
+  # chronos' cron fallback (macOS atrun disabled) creates a paired cleanup
+  # job; orphaned, its yearly cron line would re-fire — remove it too.
+  chronos remove "afk-resume-$AFK_SESSION_ID-cleanup" >/dev/null 2>&1 || true
 }
 
 disarm_with_summary() {

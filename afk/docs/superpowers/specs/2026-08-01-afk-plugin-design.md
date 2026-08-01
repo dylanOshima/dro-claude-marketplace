@@ -122,7 +122,12 @@ Arming itself is done deterministically by the UserPromptSubmit hook; the comman
   - The `<!-- afk:arm -->` body marker never transits the hook (expansion happens after it).
   Fixed by matching all three shapes in afk-prompt.sh (exact `<command-name>` tag match, so `/afkantics` envelopes cannot over-match; `<command-args>off</command-args>` handles the off variant).
 - **Assumption 2 (ccusage) held**: `blocks --token-limit max --json` provides `tokenLimitStatus.limit` and block `endTime`; `percentUsed` confirmed projection-based and unused.
-- Remaining e2e steps (scheduling at threshold, resume keystroke, disarm-on-return) pending a live re-test after this fix.
+- **Second e2e round (same day):** arming confirmed live (status line + state file with pane id). Two more findings, both fixed:
+  - `chronos add "now + N minutes"` was never valid — chronos parses one-off schedules itself via chrono-english (US dialect) and rejects relative forms before anything reaches `at`. Fixed: schedule the absolute local time `YYYY-MM-DD HH:MM` computed from the block's reset epoch + 2 min.
+  - On macOS with atrun disabled (the default), chronos falls back to a self-destructing **cron pair** (`afk-resume-<sid>` + `afk-resume-<sid>-cleanup`). Disarm/session-end now remove both ids; an orphaned cleanup entry would otherwise re-fire yearly.
+  - Full schedule path verified live: armed state + Stop event + threshold 1 → real chronos cron-fallback jobs created at reset+2min, `scheduled: true`; disarm removes both entries.
+  - Test-methodology note: any real prompt (e.g. asking the weather) disarms AFK by design and cancels the pending job — check `chronos list` *before* typing anything into the armed session.
+- Remaining e2e steps (live resume keystroke into the pane, disarm-on-return with decision-log summary) pending final user pass.
 
 ## Out of scope (YAGNI)
 

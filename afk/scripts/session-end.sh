@@ -15,4 +15,6 @@ afk_read_stdin
 
 rm -f "$(afk_state_file)" "$(afk_marker_file)"
 chronos remove "afk-resume-$AFK_SESSION_ID" >/dev/null 2>&1 || true
+# Also the cron-fallback cleanup pair (see afk-prompt.sh disarm()).
+chronos remove "afk-resume-$AFK_SESSION_ID-cleanup" >/dev/null 2>&1 || true
 exit 0
