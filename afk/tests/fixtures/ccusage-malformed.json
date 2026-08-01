@@ -1,0 +1,7 @@
+{
+  "blocks": [
+    { "id": "active", "isActive": true, "isGap": false, "totalTokens": 400.5,
+      "endTime": "2099-01-01T05:00:00.000Z",
+      "tokenLimitStatus": { "limit": 1000, "percentUsed": 99.0, "projectedUsage": 990, "status": "ok" } }
+  ]
+}

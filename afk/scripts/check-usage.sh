@@ -36,6 +36,10 @@ active="$(printf '%s' "$usage_json" | jq -c 'first(.blocks[] | select(.isActive 
 total="$(printf '%s' "$active" | jq -r '.totalTokens // 0')"
 limit="$(printf '%s' "$active" | jq -r '.tokenLimitStatus.limit // 0')"
 end="$(printf '%s' "$active" | jq -r '.endTime // empty')"
+
+# Validate both total and limit are non-empty integers to prevent arithmetic errors
+case "$total" in ''|*[!0-9]*) exit 0 ;; esac
+case "$limit" in ''|*[!0-9]*) exit 0 ;; esac
 [ "$limit" -gt 0 ] 2>/dev/null || exit 0
 
 # Current usage percent. ccusage's own percentUsed is projection-based

@@ -87,4 +87,14 @@ assert_eq "chronos failure keeps unscheduled" "false" "$(jq -r .scheduled "$AFK_
 unset MOCK_CHRONOS_EXIT
 teardown_env
 
+# --- malformed totalTokens (float): silent no-op, exits 0 ---
+setup_env
+export MOCK_CCUSAGE_FIXTURE="$FIXTURES_DIR/ccusage-malformed.json"
+arm n9 '"%7"' false
+stdin_json n9 PostToolUse | bash "$SCRIPTS_DIR/check-usage.sh"
+rc=$?
+assert_eq "malformed totalTokens exits 0" "0" "$rc"
+assert_not_contains "malformed never schedules" "$(cat "$MOCK_LOG")" "chronos add"
+teardown_env
+
 report
