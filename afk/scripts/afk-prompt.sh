@@ -29,24 +29,38 @@ disarm_with_summary() {
   exit 0
 }
 
+arm() {
+  mkdir -p "$AFK_STATE_DIR"
+  pane="${TMUX_PANE:-}"
+  jq -n --arg pane "$pane" --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    '{pane: (if $pane == "" then null else $pane end), armed_at: $t, scheduled: false}' \
+    > "$state"
+  if [ -n "$pane" ]; then
+    resume_note="auto-resume ARMED for tmux pane $pane"
+  else
+    resume_note="auto-resume UNAVAILABLE (not running inside tmux) — warn the user once"
+  fi
+  jq -n --arg ctx "AFK mode armed. $resume_note. From now on, record every non-obvious decision (assumption made, option rejected, anything that would normally be a question) as a '- what & why' bullet appended to $log at the moment you decide." \
+    '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
+  exit 0
+}
+
+# The /afk command reaches this hook in one of three shapes:
+#   raw text          "/afk <args>"        (and "/afk:afk <args>" from headless -p)
+#   command envelope  "<command-message>…<command-name>/afk:afk</command-name><command-args>…"
+#   expanded body     contains the "<!-- afk:arm -->" marker
 case "$AFK_PROMPT" in
-  "/afk off" | "/afk off "*)
+  "/afk off" | "/afk off "* | "/afk:afk off" | "/afk:afk off "*)
     disarm_with_summary
     ;;
-  "/afk" | "/afk "* | *"<!-- afk:arm -->"*)
-    mkdir -p "$AFK_STATE_DIR"
-    pane="${TMUX_PANE:-}"
-    jq -n --arg pane "$pane" --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-      '{pane: (if $pane == "" then null else $pane end), armed_at: $t, scheduled: false}' \
-      > "$state"
-    if [ -n "$pane" ]; then
-      resume_note="auto-resume ARMED for tmux pane $pane"
-    else
-      resume_note="auto-resume UNAVAILABLE (not running inside tmux) — warn the user once"
-    fi
-    jq -n --arg ctx "AFK mode armed. $resume_note. From now on, record every non-obvious decision (assumption made, option rejected, anything that would normally be a question) as a '- what & why' bullet appended to $log at the moment you decide." \
-      '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
-    exit 0
+  *"<command-name>/afk</command-name>"* | *"<command-name>/afk:afk</command-name>"*)
+    case "$AFK_PROMPT" in
+      *"<command-args>off</command-args>"*) disarm_with_summary ;;
+      *) arm ;;
+    esac
+    ;;
+  "/afk" | "/afk "* | "/afk:afk" | "/afk:afk "* | *"<!-- afk:arm -->"*)
+    arm
     ;;
   "$AFK_SENTINEL")
     [ -f "$state" ] || exit 0

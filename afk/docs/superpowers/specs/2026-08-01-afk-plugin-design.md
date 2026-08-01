@@ -114,6 +114,16 @@ Arming itself is done deterministically by the UserPromptSubmit hook; the comman
 1. **UserPromptSubmit receives raw `/afk ...` text** for plugin slash commands. Fallback if false: the command body runs an explicit `afk-arm.sh` helper; nothing else changes.
 2. **ccusage block `endTime`** is a usable reset moment and `--token-limit max` yields a sane percent. Fallback: compute percent from block token totals against a configured limit.
 
+## Verification results (2026-08-01, first e2e round)
+
+- **Assumption 1 was WRONG in both anticipated forms.** UserPromptSubmit does fire for plugin slash commands, but `.prompt` is neither the raw `/afk ...` text nor the expanded body. Observed shapes (evidence: session transcript + a stdin-dumping probe hook):
+  - interactive: a command envelope `<command-message>afk:afk</command-message>\n<command-name>/afk:afk</command-name>\n<command-args>...</command-args>`
+  - headless (`claude -p`): the namespaced raw form `/afk:afk <args>`
+  - The `<!-- afk:arm -->` body marker never transits the hook (expansion happens after it).
+  Fixed by matching all three shapes in afk-prompt.sh (exact `<command-name>` tag match, so `/afkantics` envelopes cannot over-match; `<command-args>off</command-args>` handles the off variant).
+- **Assumption 2 (ccusage) held**: `blocks --token-limit max --json` provides `tokenLimitStatus.limit` and block `endTime`; `percentUsed` confirmed projection-based and unused.
+- Remaining e2e steps (scheduling at threshold, resume keystroke, disarm-on-return) pending a live re-test after this fix.
+
 ## Out of scope (YAGNI)
 
 - Headless resume (`claude -p --resume`) for non-tmux sessions.

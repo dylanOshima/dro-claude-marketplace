@@ -99,4 +99,51 @@ assert_file_absent "/afkfoo removes marker" "$AFK_STATE_DIR/s9.lastcheck"
 assert_contains "/afkfoo cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s9"
 teardown_env
 
+# --- namespaced raw form: "/afk:afk <args>" arms (headless -p delivery) ---
+setup_env
+out="$(stdin_json s10 UserPromptSubmit '/afk:afk say hello and stop' | TMUX_PANE=%7 bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "namespaced raw arms" "$AFK_STATE_DIR/s10.json"
+assert_eq "namespaced raw stores pane" "%7" "$(jq -r .pane "$AFK_STATE_DIR/s10.json")"
+assert_contains "namespaced raw announces context" "$out" "additionalContext"
+teardown_env
+
+# --- namespaced raw off: "/afk:afk off" disarms with summary ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s11.json"
+echo "- decision B" > "$AFK_STATE_DIR/s11-decisions.md"
+out="$(stdin_json s11 UserPromptSubmit "/afk:afk off" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "namespaced off removes state" "$AFK_STATE_DIR/s11.json"
+assert_contains "namespaced off cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s11"
+assert_contains "namespaced off asks for summary" "$out" "s11-decisions.md"
+teardown_env
+
+# --- interactive envelope form arms (what UserPromptSubmit sees for slash commands) ---
+setup_env
+envelope=$'<command-message>afk:afk</command-message>\n<command-name>/afk:afk</command-name>\n<command-args>Say hi then stop.</command-args>'
+out="$(stdin_json s12 UserPromptSubmit "$envelope" | TMUX_PANE=%9 bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "envelope arms" "$AFK_STATE_DIR/s12.json"
+assert_eq "envelope stores pane" "%9" "$(jq -r .pane "$AFK_STATE_DIR/s12.json")"
+assert_contains "envelope announces context" "$out" "additionalContext"
+teardown_env
+
+# --- envelope with args exactly "off" disarms with summary ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s13.json"
+echo "- decision C" > "$AFK_STATE_DIR/s13-decisions.md"
+envelope_off=$'<command-message>afk:afk</command-message>\n<command-name>/afk:afk</command-name>\n<command-args>off</command-args>'
+out="$(stdin_json s13 UserPromptSubmit "$envelope_off" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "envelope off removes state" "$AFK_STATE_DIR/s13.json"
+assert_contains "envelope off cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s13"
+assert_contains "envelope off asks for summary" "$out" "s13-decisions.md"
+teardown_env
+
+# --- envelope for a different command must NOT arm (catch-all disarm) ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s14.json"
+other=$'<command-message>afkantics:afkantics</command-message>\n<command-name>/afkantics</command-name>\n<command-args>go</command-args>'
+out="$(stdin_json s14 UserPromptSubmit "$other" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "other command envelope disarms" "$AFK_STATE_DIR/s14.json"
+assert_contains "other command envelope cancels job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s14"
+teardown_env
+
 report
