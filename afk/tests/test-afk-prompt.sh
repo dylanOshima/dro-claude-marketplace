@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Tests for scripts/afk-prompt.sh (UserPromptSubmit hook).
+set -u
+# shellcheck disable=SC1091
+. "$(dirname "$0")/helpers.sh"
+
+SENTINEL="Continue working autonomously (afk-resume)"
+
+# --- arm: /afk prefix with tmux pane ---
+setup_env
+out="$(stdin_json s1 UserPromptSubmit '/afk finish the refactor' | TMUX_PANE=%5 bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "arm writes state" "$AFK_STATE_DIR/s1.json"
+assert_eq "arm stores pane" "%5" "$(jq -r .pane "$AFK_STATE_DIR/s1.json")"
+assert_eq "arm starts unscheduled" "false" "$(jq -r .scheduled "$AFK_STATE_DIR/s1.json")"
+assert_contains "arm announces context" "$out" "additionalContext"
+assert_contains "arm names decision log" "$out" "s1-decisions.md"
+assert_contains "arm reports resume armed" "$out" "auto-resume ARMED"
+teardown_env
+
+# --- arm: marker substring (expanded command body), no tmux ---
+setup_env
+out="$(stdin_json s2 UserPromptSubmit 'blah <!-- afk:arm --> body' | env -u TMUX_PANE bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "marker arms" "$AFK_STATE_DIR/s2.json"
+assert_eq "no tmux -> pane null" "null" "$(jq -r .pane "$AFK_STATE_DIR/s2.json")"
+assert_contains "warns resume unavailable" "$out" "auto-resume UNAVAILABLE"
+teardown_env
+
+# --- sentinel: stays armed, clears scheduled ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s3.json"
+out="$(stdin_json s3 UserPromptSubmit "$SENTINEL" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "sentinel keeps state" "$AFK_STATE_DIR/s3.json"
+assert_eq "sentinel resets scheduled" "false" "$(jq -r .scheduled "$AFK_STATE_DIR/s3.json")"
+assert_not_contains "sentinel does not cancel job" "$(cat "$MOCK_LOG")" "chronos remove"
+teardown_env
+
+# --- real prompt: disarm, cancel job, summarize decisions ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s4.json"
+touch "$AFK_STATE_DIR/s4.lastcheck"
+echo "- chose sqlite over postgres: simpler" > "$AFK_STATE_DIR/s4-decisions.md"
+out="$(stdin_json s4 UserPromptSubmit "I'm back, status?" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "disarm removes state" "$AFK_STATE_DIR/s4.json"
+assert_file_absent "disarm removes marker" "$AFK_STATE_DIR/s4.lastcheck"
+assert_file_exists "decision log kept" "$AFK_STATE_DIR/s4-decisions.md"
+assert_contains "disarm cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s4"
+assert_contains "disarm asks for summary" "$out" "s4-decisions.md"
+teardown_env
+
+# --- real prompt, never armed: silent no-op ---
+setup_env
+out="$(stdin_json s5 UserPromptSubmit "hello" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_eq "unarmed no-op emits nothing" "" "$out"
+assert_not_contains "unarmed no-op calls nothing" "$(cat "$MOCK_LOG")" "chronos"
+teardown_env
+
+report
