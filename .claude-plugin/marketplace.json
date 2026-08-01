@@ -60,6 +60,14 @@
       "author": {
         "name": "careerhackeralex"
       }
+    },
+    {
+      "name": "afk",
+      "description": "Go AFK — Claude continues autonomously, records decisions, and auto-resumes via tmux + chronos after a usage-limit reset.",
+      "source": "./afk",
+      "author": {
+        "name": "droshima"
+      }
     }
   ]
 }

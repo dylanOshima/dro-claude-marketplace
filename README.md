@@ -12,6 +12,7 @@ A curated marketplace of Claude Code skills and plugins.
 | [mocktail](./mocktail) | Brand → product design — sitemap, real-component mockups (LAN-UI studio), interaction states, per-page polish |
 | [promptly](./promptly) | Prompt engineering workbench - generate, evaluate, and iterate on prompts against validation datasets |
 | [visualize](./visualize) | Self-contained HTML visualizations — slide decks, dashboards, infographics, flowcharts, timelines, posters (local fork of [careerhackeralex/visualize](https://github.com/careerhackeralex/visualize), MIT) |
+| [afk](./afk) | Go AFK — Claude continues autonomously, records decisions, and auto-resumes via tmux + chronos after a usage-limit reset. |
 
 ## Installation
 
