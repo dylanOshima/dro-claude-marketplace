@@ -127,6 +127,8 @@ Arming itself is done deterministically by the UserPromptSubmit hook; the comman
   - On macOS with atrun disabled (the default), chronos falls back to a self-destructing **cron pair** (`afk-resume-<sid>` + `afk-resume-<sid>-cleanup`). Disarm/session-end now remove both ids; an orphaned cleanup entry would otherwise re-fire yearly.
   - Full schedule path verified live: armed state + Stop event + threshold 1 → real chronos cron-fallback jobs created at reset+2min, `scheduled: true`; disarm removes both entries.
   - Test-methodology note: any real prompt (e.g. asking the weather) disarms AFK by design and cancels the pending job — check `chronos list` *before* typing anything into the armed session.
+- **Confirmed live:** session exit → SessionEnd cleanup (state file removed, scheduled resume job cancelled, decision log kept).
+- **Environment upgrade (same day):** atrun enabled on the machine; two latent chronos bugs fixed (atrun detection via system domain, `at -t` operand for BSD `at`) — auto-resume jobs are now true `at` one-offs; the cron-pair fallback remains for machines without atrun.
 - Remaining e2e steps (live resume keystroke into the pane, disarm-on-return with decision-log summary) pending final user pass.
 
 ## Out of scope (YAGNI)
