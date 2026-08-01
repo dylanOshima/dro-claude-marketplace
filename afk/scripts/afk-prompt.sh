@@ -30,10 +30,10 @@ disarm_with_summary() {
 }
 
 case "$AFK_PROMPT" in
-  "/afk off"*)
+  "/afk off" | "/afk off "*)
     disarm_with_summary
     ;;
-  "/afk"* | *"<!-- afk:arm -->"*)
+  "/afk" | "/afk "* | *"<!-- afk:arm -->"*)
     mkdir -p "$AFK_STATE_DIR"
     pane="${TMUX_PANE:-}"
     jq -n --arg pane "$pane" --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -48,10 +48,14 @@ case "$AFK_PROMPT" in
       '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $ctx}}'
     exit 0
     ;;
-  *"(afk-resume)"*)
+  "$AFK_SENTINEL")
     [ -f "$state" ] || exit 0
     tmp="$state.tmp"
-    jq '.scheduled = false' "$state" > "$tmp" && mv "$tmp" "$state"
+    if jq '.scheduled = false' "$state" > "$tmp"; then
+      mv "$tmp" "$state"
+    else
+      rm -f "$tmp"
+    fi
     exit 0
     ;;
   *)

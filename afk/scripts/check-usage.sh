@@ -19,6 +19,11 @@ state="$(afk_state_file)"
 
 pane="$(jq -r '.pane // empty' "$state" 2>/dev/null)"
 [ -n "$pane" ] || exit 0
+# Validate before ever building a command string for chronos/at: pane and
+# sid are embedded in that string below, so a hostile value must never
+# reach it. Fail silently — never fail the session.
+[[ "$pane" =~ ^%[0-9]+$ ]] || exit 0
+[[ "$AFK_SESSION_ID" =~ ^[A-Za-z0-9_-]+$ ]] || exit 0
 [ "$(jq -r '.scheduled' "$state" 2>/dev/null)" = "false" ] || exit 0
 
 # Throttle PostToolUse to one real check per 5 minutes; Stop always checks.
@@ -61,10 +66,14 @@ if [ -n "$end" ]; then
 fi
 
 chronos add "now + $mins minutes" \
-  "$SCRIPT_DIR/resume-pane.sh $pane $AFK_SESSION_ID" \
+  "\"$SCRIPT_DIR/resume-pane.sh\" $pane $AFK_SESSION_ID" \
   --id "afk-resume-$AFK_SESSION_ID" --source claude --force \
   >/dev/null 2>&1 || exit 0
 
 tmp="$state.tmp"
-jq '.scheduled = true' "$state" > "$tmp" && mv "$tmp" "$state"
+if jq '.scheduled = true' "$state" > "$tmp"; then
+  mv "$tmp" "$state"
+else
+  rm -f "$tmp"
+fi
 exit 0

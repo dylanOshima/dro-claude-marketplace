@@ -12,6 +12,11 @@ afk_read_stdin() {
   AFK_SESSION_ID="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
   AFK_HOOK_EVENT="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
   AFK_PROMPT="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)"
+  # A session_id is embedded raw in state-file paths and in command
+  # strings handed to chronos/at by callers. Reject anything that isn't
+  # a plain token so a hostile sid can never reach either. Every hook
+  # already exits when AFK_SESSION_ID is empty, so this is a silent no-op.
+  [[ -z "$AFK_SESSION_ID" || "$AFK_SESSION_ID" =~ ^[A-Za-z0-9_-]+$ ]] || AFK_SESSION_ID=""
 }
 
 afk_state_file() { printf '%s/%s.json' "$AFK_STATE_DIR" "$AFK_SESSION_ID"; }

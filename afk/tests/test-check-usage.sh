@@ -41,11 +41,33 @@ export MOCK_CCUSAGE_FIXTURE="$FIXTURES_DIR/ccusage-over.json"
 arm n4 '"%7"' false
 stdin_json n4 PostToolUse | bash "$SCRIPTS_DIR/check-usage.sh"
 log_content="$(cat "$MOCK_LOG")"
+canonical_scripts_dir="$(cd "$SCRIPTS_DIR" && pwd)"
 assert_contains "schedules via chronos" "$log_content" "chronos add now + "
-assert_contains "targets resume-pane with pane+sid" "$log_content" "resume-pane.sh %7 n4"
+assert_contains "targets resume-pane with quoted script path" "$log_content" "resume-pane.sh\" %7 n4"
+assert_contains "quotes wrap the full script path" "$log_content" "\"$canonical_scripts_dir/resume-pane.sh\""
 assert_contains "idempotent job id" "$log_content" "--id afk-resume-n4"
 assert_contains "attributed to claude" "$log_content" "--source claude"
 assert_eq "flips scheduled flag" "true" "$(jq -r .scheduled "$AFK_STATE_DIR/n4.json")"
+teardown_env
+
+# --- hostile pane: fails validation, never schedules ---
+setup_env
+export MOCK_CCUSAGE_FIXTURE="$FIXTURES_DIR/ccusage-over.json"
+arm n4b '"evil; rm"' false
+stdin_json n4b PostToolUse | bash "$SCRIPTS_DIR/check-usage.sh"
+rc=$?
+assert_eq "hostile pane exits 0" "0" "$rc"
+assert_not_contains "hostile pane never schedules" "$(cat "$MOCK_LOG")" "chronos add"
+assert_eq "hostile pane stays unscheduled" "false" "$(jq -r .scheduled "$AFK_STATE_DIR/n4b.json")"
+teardown_env
+
+# --- hostile session_id: afk_read_stdin sanitizes it away before any check ---
+setup_env
+export MOCK_CCUSAGE_FIXTURE="$FIXTURES_DIR/ccusage-over.json"
+stdin_json 'evil; rm -rf /' PostToolUse | bash "$SCRIPTS_DIR/check-usage.sh"
+rc=$?
+assert_eq "hostile sid exits 0" "0" "$rc"
+assert_eq "hostile sid never calls anything" "" "$(cat "$MOCK_LOG")"
 teardown_env
 
 # --- already scheduled: no second check ---

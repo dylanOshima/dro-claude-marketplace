@@ -34,6 +34,14 @@ assert_eq "sentinel resets scheduled" "false" "$(jq -r .scheduled "$AFK_STATE_DI
 assert_not_contains "sentinel does not cancel job" "$(cat "$MOCK_LOG")" "chronos remove"
 teardown_env
 
+# --- sentinel substring mid-sentence: not an exact match, disarms ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s3b.json"
+out="$(stdin_json s3b UserPromptSubmit "by the way, $SENTINEL, but also check the logs" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "sentinel substring disarms (state removed)" "$AFK_STATE_DIR/s3b.json"
+assert_contains "sentinel substring cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s3b"
+teardown_env
+
 # --- real prompt: disarm, cancel job, summarize decisions ---
 setup_env
 jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s4.json"
@@ -72,6 +80,23 @@ setup_env
 out="$(stdin_json s7 UserPromptSubmit "/afk off" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
 assert_eq "/afk off unarmed emits nothing" "" "$out"
 assert_not_contains "/afk off unarmed calls nothing" "$(cat "$MOCK_LOG")" "chronos"
+teardown_env
+
+# --- "/afk off" must match by word, not prefix: "/afk offload..." arms ---
+setup_env
+out="$(stdin_json s8 UserPromptSubmit '/afk offload the queue work' | env -u TMUX_PANE bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_exists "offload arms (does not disarm)" "$AFK_STATE_DIR/s8.json"
+assert_contains "offload reports armed" "$out" "auto-resume"
+teardown_env
+
+# --- "/afk" must match by word, not prefix: "/afkfoo" is a normal prompt ---
+setup_env
+jq -n '{pane: "%5", armed_at: "x", scheduled: true}' > "$AFK_STATE_DIR/s9.json"
+touch "$AFK_STATE_DIR/s9.lastcheck"
+out="$(stdin_json s9 UserPromptSubmit "/afkfoo" | bash "$SCRIPTS_DIR/afk-prompt.sh")"
+assert_file_absent "/afkfoo disarms armed session" "$AFK_STATE_DIR/s9.json"
+assert_file_absent "/afkfoo removes marker" "$AFK_STATE_DIR/s9.lastcheck"
+assert_contains "/afkfoo cancels chronos job" "$(cat "$MOCK_LOG")" "chronos remove afk-resume-s9"
 teardown_env
 
 report
