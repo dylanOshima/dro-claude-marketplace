@@ -10,7 +10,9 @@ afk_read_stdin() {
   local input
   input="$(cat)"
   AFK_SESSION_ID="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
+  # shellcheck disable=SC2034  # consumed by scripts that source this file
   AFK_HOOK_EVENT="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
+  # shellcheck disable=SC2034  # consumed by scripts that source this file
   AFK_PROMPT="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)"
   # A session_id is embedded raw in state-file paths and in command
   # strings handed to chronos/at by callers. Reject anything that isn't
