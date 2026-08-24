@@ -69,16 +69,19 @@ Find all tasks where:
 
 For each available slot (up to 5 - current_in_progress):
 
-1. Spawn a task-executor agent in a background worktree:
+1. Resolve the executor model from the task's `complexity` field using the model map given in your prompt (defaults: `low` → `haiku`, `medium` → `sonnet`, `high` → inherit; a task without the field is `medium`). Then spawn a task-executor agent in a background worktree:
    ```
    Agent({
      subagent_type: "mvp:task-executor",
      isolation: "worktree",
      run_in_background: true,
+     model: "<resolved model>",   // omit this field entirely when the tier resolves to "inherit"
      prompt: "Execute MVP task. Claude Task ID: <claude_task_id>. Task JSON: <full task JSON>. Task file: <tasks.jsonl path>. Feature: <feature>. Artifact dir: <artifact_dir>."
    })
    ```
    Pass the Claude Task ID in the prompt so the executor doesn't need to search for it.
+
+   **Escalation:** when re-dispatching a task whose executor got stuck, crashed, or failed verification, use one tier above the previous attempt (haiku → sonnet → inherit); never re-run a failed task on the same tier twice.
 
 2. Update tasks.jsonl: set task `status` to `"in_progress"`.
 

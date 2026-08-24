@@ -334,13 +334,13 @@
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">task-breakdown</span><span class="tag tag-process">Fast flow · new</span></div>
-          <p class="skill-desc">Converts the approved spec into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — verifiable completion criteria, self-contained resources, feature tag, minimal dependencies.</p>
+          <p class="skill-desc">Converts the approved spec into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — verifiable completion criteria, self-contained resources, feature tag, a complexity rating (low/medium/high) that picks the executor’s model, and minimal dependencies.</p>
           <p class="skill-extras"><strong>Ships:</strong> full task-schema reference · ASCII DAG display for confirmation</p>
         </article>
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">executing-tasks</span><span class="tag tag-process">Fast flow · new</span></div>
-          <p class="skill-desc">The implementation engine: launches the orchestrator agent, which drives up to 5 parallel task-executors in isolated worktrees, merges results, and resumes interrupted features from the task file.</p>
+          <p class="skill-desc">The implementation engine: launches the orchestrator agent, which drives up to 5 parallel task-executors in isolated worktrees — each on the cheapest model its task’s complexity allows (haiku/sonnet/session, escalating one tier on retry) — merges results, and resumes interrupted features from the task file.</p>
           <p class="skill-extras"><strong>Uses:</strong> orchestrator, task-executor, merge-resolver agents · check-git / display-dag / merge-worktree scripts</p>
         </article>
 

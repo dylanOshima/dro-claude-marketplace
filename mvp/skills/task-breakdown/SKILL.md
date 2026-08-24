@@ -30,6 +30,13 @@ Each task must satisfy ALL of the following:
 
 **Self-contained resources.** Every task lists all files, docs, and context a subagent needs to deliver it without asking clarifying questions. Always include the spec file (or the relevant section anchor).
 
+**Honest complexity.** Rate each task so the right model executes it (least powerful that can handle it — cost and speed):
+- `low` — mechanical: isolated function, clear pattern to copy, 1–2 files, criteria trivially checkable (add a field, boilerplate endpoint mirroring an existing one).
+- `medium` — standard feature work: a few files, some design freedom within the spec. **The default when unsure.**
+- `high` — novel logic, multi-file coordination, subtle state/concurrency, anything where a wrong approach is expensive to unwind.
+
+A well-specified plan makes most tasks `low` — if everything rates `high`, the tasks are too big; split them.
+
 ## Task Schema
 
 One JSON object per line. See `references/task-schema.md` for full field documentation.
@@ -41,6 +48,7 @@ One JSON object per line. See `references/task-schema.md` for full field documen
   "goal": "Add POST /api/login endpoint that returns a signed JWT",
   "success_criteria": "pytest tests/api/test_login.py::test_login_returns_jwt passes",
   "status": "open",
+  "complexity": "medium",
   "dependencies": ["T012"],
   "resources": ["src/api/auth/", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]
 }
@@ -48,6 +56,7 @@ One JSON object per line. See `references/task-schema.md` for full field documen
 
 - **IDs are file-wide and sequential** (T001, T002, …). New features continue the sequence from the last line — never restart at T001.
 - **Status values:** `open`, `in_progress`, `closed`, `blocked`
+- **Complexity** (`low` / `medium` / `high`, default `medium`) sets which model executes the task — see below.
 - **Cross-feature dependencies** are allowed only on tasks that are already `closed`.
 
 ## Decomposition Process
@@ -74,6 +83,7 @@ Ask: "Does this task breakdown look right? [yes / edit / no]"
 - [ ] Every task's goal is a single concrete imperative sentence
 - [ ] Every completion criterion names a specific test, command, file, or API assertion
 - [ ] Every task carries the correct `feature` slug
+- [ ] Complexity is rated honestly (mechanical → `low`; default `medium`; only genuinely hard tasks `high`)
 - [ ] Dependencies are minimal; no cycles; cross-feature deps only on `closed` tasks
 - [ ] Resources include the spec file and every file the executor will touch
 - [ ] IDs continue the file-wide sequence; existing lines untouched

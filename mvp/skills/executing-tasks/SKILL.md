@@ -47,6 +47,7 @@ If every task for the feature is already `closed`, say so and skip to Step 5.
 Spawn the `mvp:orchestrator` agent with:
 - Task file path: the resolved `<artifacts_dir>/tasks.jsonl` as an **absolute path** (agents never read the config themselves)
 - Feature name: `<feature>`
+- Model map: from the `models` key in `.claude/mvp.local.md` if present, else the defaults `low: haiku, medium: sonnet, high: inherit` — the orchestrator picks each executor's model from its task's `complexity` and escalates one tier on retry
 - Directive: "Begin execution immediately. Assign all initially-ready tasks in parallel. Maximize throughput."
 
 The orchestrator spawns one `mvp:task-executor` per task in an isolated worktree (executors follow `mvp:test-driven-development` and `mvp:verification-before-completion`), merges completed branches (conflicts go to `mvp:merge-resolver`), appends newly discovered tasks to tasks.jsonl under this feature, and surfaces stuck agents.

@@ -78,6 +78,7 @@ Do **not** fix inline. Each **confirmed** bug becomes one task appended to the c
 - `success_criteria`: the reproducing test now passing — e.g. `"node --test suites/flow-dnd.test.mjs passes, including the currently-failing 'drop preserves clip' case"`. Write the failing test as part of filing the task if the suite doesn't already encode it.
 - `resources`: the suite file, the evidence (probe output, failing assertion), and the source files implicated. Note the layer that owns the invariant — fixes belong there, not where the symptom surfaced.
 - `dependencies`: usually none; bugs are independent unless one corrupts state another relies on.
+- `complexity`: rate honestly — a one-line guard is `low`; a race or cross-layer invariant fix is `high`. It picks the fixer's model.
 
 Keep the bash honest in a findings note (`<artifacts_dir>/specs/YYYY-MM-DD-bug-bash-findings.md`):
 - what **held up** (so the next pass doesn't re-test it),

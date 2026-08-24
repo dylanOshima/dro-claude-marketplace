@@ -183,13 +183,13 @@ implementation.
 
 Use the least powerful model that can handle each role to conserve cost and increase speed.
 
+**When executing from tasks.jsonl, the task's `complexity` field already encodes this call** — dispatch implementers via the configured model map (defaults: `low` → haiku, `medium` → sonnet, `high` → session model; see mvp:configuring-mvp). The role guidance below is for judging tasks that lack the field, and for reviewer dispatches.
+
 **Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
 
 **Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
 
 **Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
 
 **Review tasks**: choose the model with the same judgment, scaled to the
 diff's size, complexity, and risk. A small mechanical diff does not need the

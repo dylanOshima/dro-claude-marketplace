@@ -26,6 +26,14 @@ Personal, per-project. Add this file to .gitignore.
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `artifacts_dir` | `docs/mvp` | Root for all mvp artifacts. Repo-relative or absolute. |
+| `models` | `low: haiku`, `medium: sonnet`, `high: inherit` | Maps task `complexity` to the executor model. `inherit` = the session's model. Partial maps are fine — unnamed tiers keep their defaults. |
+
+```yaml
+models:
+  low: haiku
+  medium: sonnet
+  high: inherit
+```
 
 **Derived paths** (never configured separately — always resolved from the root):
 
@@ -55,6 +63,8 @@ Then:
 2. If `.claude/mvp.local.md` is not covered by `.gitignore`, suggest adding it — the file is personal, per-project configuration.
 3. If the chosen path is inside the repo but non-default, no other action needed. If it's absolute/outside the repo, confirm the directory exists and is writable before continuing.
 4. Announce the result in one line: "mvp artifacts will be saved to `<path>`."
+
+The setup flow only asks about `artifacts_dir` — the model map is a power-user knob changed on request ("run mvp executors on haiku", "always use the session model"), not part of the one-time ask.
 
 **Changing it later:** the user can ask ("save mvp plans somewhere else") — re-run the flow, update the frontmatter, and offer to move existing artifacts (`git mv` for tracked files; plain move otherwise). Never move artifacts without asking.
 

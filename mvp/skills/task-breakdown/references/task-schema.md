@@ -7,8 +7,8 @@ Full documentation for the `tasks.jsonl` task format used by MVP.
 `docs/mvp/tasks.jsonl` is a JSON Lines file: one valid JSON object per line, no trailing commas, UTF-8 encoded. Each line represents exactly one task.
 
 ```
-{"id": "T001", "feature": "user-auth-jwt", "goal": "...", "success_criteria": "...", "status": "open", "dependencies": [], "resources": []}
-{"id": "T002", "feature": "user-auth-jwt", "goal": "...", "success_criteria": "...", "status": "open", "dependencies": ["T001"], "resources": []}
+{"id": "T001", "feature": "user-auth-jwt", "complexity": "low", "goal": "...", "success_criteria": "...", "status": "open", "dependencies": [], "resources": []}
+{"id": "T002", "feature": "user-auth-jwt", "complexity": "medium", "goal": "...", "success_criteria": "...", "status": "open", "dependencies": ["T001"], "resources": []}
 ```
 
 ## Field Reference
@@ -80,6 +80,20 @@ Current execution state of the task. One of:
 | `blocked` | Cannot proceed due to a failed dependency or external blocker |
 
 The orchestrator updates status to `in_progress` when assigning a task, and to `closed` after merging the completed worktree. The task-executor updates its own task to `closed` in its local copy of the tasks.jsonl before committing.
+
+---
+
+### `complexity` (string, optional, default `"medium"`)
+
+How hard the task is, which decides the model that executes it. One of:
+
+| Value | Meaning | Default model |
+|-------|---------|---------------|
+| `low` | Mechanical: clear pattern, 1–2 files, trivially checkable | `haiku` |
+| `medium` | Standard feature work with some design freedom | `sonnet` |
+| `high` | Novel logic, coordination, subtle state — wrong approaches are expensive | inherit (session model) |
+
+The mapping is configurable via the `models` key in `.claude/mvp.local.md` (see the configuring-mvp skill). A task without a `complexity` field is treated as `medium`. The orchestrator escalates one tier when re-dispatching a task whose executor got stuck or failed.
 
 ---
 
@@ -161,9 +175,9 @@ The orchestrator appends these to the tasks.jsonl with sequential IDs and `statu
 ## Complete Example
 
 ```jsonl
-{"id": "T001", "feature": "user-auth-jwt", "goal": "Add users table migration", "success_criteria": "Running 'alembic upgrade head' applies migration 0010_add_users without error and 'alembic current' shows 0010", "status": "open", "dependencies": [], "resources": ["alembic/versions/", "src/models/", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]}
-{"id": "T002", "feature": "user-auth-jwt", "goal": "Implement User model with SQLAlchemy", "success_criteria": "File src/models/user.py exists, defines a User class with id/email/hashed_password fields, and 'python -c \"from src.models.user import User\"' exits 0", "status": "open", "dependencies": ["T001"], "resources": ["src/models/", "src/database.py", "docs/mvp/specs/2026-08-24-user-auth-design.md"]}
-{"id": "T003", "feature": "user-auth-jwt", "goal": "Add POST /api/users endpoint", "success_criteria": "pytest tests/api/test_users.py::test_create_user passes", "status": "open", "dependencies": ["T002"], "resources": ["src/api/users/", "src/models/user.py", "tests/api/test_users.py", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]}
-{"id": "T004", "feature": "user-auth-jwt", "goal": "Add GET /api/users/{id} endpoint", "success_criteria": "pytest tests/api/test_users.py::test_get_user passes", "status": "open", "dependencies": ["T002"], "resources": ["src/api/users/", "src/models/user.py", "tests/api/test_users.py"]}
-{"id": "T005", "feature": "user-auth-jwt", "goal": "Write integration tests for user CRUD flow", "success_criteria": "pytest tests/integration/test_user_crud.py exits 0 with all tests passing", "status": "open", "dependencies": ["T003", "T004"], "resources": ["tests/integration/", "src/api/users/", "docs/mvp/specs/2026-08-24-user-auth-design.md"]}
+{"id": "T001", "feature": "user-auth-jwt", "complexity": "low", "goal": "Add users table migration", "success_criteria": "Running 'alembic upgrade head' applies migration 0010_add_users without error and 'alembic current' shows 0010", "status": "open", "dependencies": [], "resources": ["alembic/versions/", "src/models/", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]}
+{"id": "T002", "feature": "user-auth-jwt", "complexity": "medium", "goal": "Implement User model with SQLAlchemy", "success_criteria": "File src/models/user.py exists, defines a User class with id/email/hashed_password fields, and 'python -c \"from src.models.user import User\"' exits 0", "status": "open", "dependencies": ["T001"], "resources": ["src/models/", "src/database.py", "docs/mvp/specs/2026-08-24-user-auth-design.md"]}
+{"id": "T003", "feature": "user-auth-jwt", "complexity": "medium", "goal": "Add POST /api/users endpoint", "success_criteria": "pytest tests/api/test_users.py::test_create_user passes", "status": "open", "dependencies": ["T002"], "resources": ["src/api/users/", "src/models/user.py", "tests/api/test_users.py", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]}
+{"id": "T004", "feature": "user-auth-jwt", "complexity": "low", "goal": "Add GET /api/users/{id} endpoint", "success_criteria": "pytest tests/api/test_users.py::test_get_user passes", "status": "open", "dependencies": ["T002"], "resources": ["src/api/users/", "src/models/user.py", "tests/api/test_users.py"]}
+{"id": "T005", "feature": "user-auth-jwt", "complexity": "medium", "goal": "Write integration tests for user CRUD flow", "success_criteria": "pytest tests/integration/test_user_crud.py exits 0 with all tests passing", "status": "open", "dependencies": ["T003", "T004"], "resources": ["tests/integration/", "src/api/users/", "docs/mvp/specs/2026-08-24-user-auth-design.md"]}
 ```

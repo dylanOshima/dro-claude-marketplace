@@ -44,6 +44,9 @@ idea → brainstorming (spec, docs/mvp/specs/)
 
 - IDs are file-wide and sequential across features; existing lines are never rewritten.
 - `feature` groups tasks; the orchestrator scopes each run to one feature.
+- `complexity` (`low`/`medium`/`high`, default `medium`) picks the executor's model — defaults
+  `haiku`/`sonnet`/session model, configurable via the `models` map in `.claude/mvp.local.md`;
+  the orchestrator escalates one tier when re-dispatching a stuck or failed task.
 - Statuses: `open` / `in_progress` / `closed` / `blocked`. Executors append newly discovered
   tasks; the file doubles as durable, resumable state and project history.
 - Full schema: `skills/task-breakdown/references/task-schema.md`.
@@ -119,4 +122,5 @@ systematic-debugging, task-executor, merge-resolver ×2 · orchestrator, bug-bas
 - **Growing task ledger**: the tasks.jsonl is plan, execution state, resume point, and project history in one file.
 - **Configurable artifact home**: first write in a project asks where documents should live (`.claude/mvp.local.md`, `artifacts_dir`); defaults to in-repo `docs/mvp/` so artifacts version with the code.
 - **Parallelism with discipline**: up to 5 concurrent executors, each in its own worktree, each bound by TDD and verified completion criteria; conflicts resolved semantically or escalated.
+- **Complexity-tiered models**: each task's `complexity` rating picks the cheapest model that can deliver it (`low`→haiku, `medium`→sonnet, `high`→session model), with one-tier escalation on retry — a well-specified breakdown makes most tasks cheap.
 - **Provenance**: superpowers v6.3.0 (MIT) + pool-party 0.1.0; inherited skills keep upstream's eval-tuned voice.
