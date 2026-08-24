@@ -13,6 +13,7 @@ A curated marketplace of Claude Code skills and plugins.
 | [promptly](./promptly) | Prompt engineering workbench - generate, evaluate, and iterate on prompts against validation datasets |
 | [visualize](./visualize) | Self-contained HTML visualizations — slide decks, dashboards, infographics, flowcharts, timelines, posters (local fork of [careerhackeralex/visualize](https://github.com/careerhackeralex/visualize), MIT) |
 | [afk](./afk) | Go AFK — Claude continues autonomously, records decisions, and auto-resumes via tmux + chronos after a usage-limit reset. |
+| [mvp](./mvp) | Fast-flow software methodology — brainstorm → growing task JSONL → parallel subagent delivery with TDD + review (fork of [obra/superpowers](https://github.com/obra/superpowers) v6.3.0 with pool-party as the implementation engine, MIT) |
 
 ## Installation
 

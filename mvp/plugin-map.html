@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mvp Plugin Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>Chart.defaults.animation = false;</script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    /* ===== THEMES (class-based ONLY — no @media prefers-color-scheme) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.06);
+      --text: #EDEDED; --text-secondary: #888;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.08);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em; font-feature-settings: 'cv11', 'ss01';
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4,h5,h6 { color: var(--text); letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+    h1 { font-weight: 800; font-size: 3rem; }
+    h2 { font-weight: 700; font-size: 2rem; }
+    h3 { font-weight: 600; font-size: 1.5rem; }
+    body, p, li, td, th, span, label { font-weight: 400; font-size: 1rem; }
+    p,li,td,th,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .animate.delay-5 { animation-delay: 0.5s; }
+    .animate.delay-6 { animation-delay: 0.6s; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .filter-bar { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; @bottom-center { content: "Page " counter(page); font-size: 9pt; color: #666; } }
+
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    .skip-to-content {
+      position: absolute; top: -40px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    details { overflow: hidden; }
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    ::details-content { transition: block-size 0.3s ease, opacity 0.3s ease; block-size: 0; opacity: 0; overflow: hidden; }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+
+    /* ===== CUSTOM STYLES ===== */
+    .container { max-width: 1120px; margin: 0 auto; padding: 64px 24px; }
+    section { margin-bottom: 72px; }
+
+    /* Hero */
+    .hero { text-align: center; padding-top: 24px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 16px; margin-bottom: 24px; background: var(--surface);
+    }
+    .hero h1 { font-size: clamp(2.5rem, 7vw, 4rem); margin-bottom: 16px; }
+    .hero p.lede { font-size: 1.15rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto; }
+    .fork-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 16px; }
+    .fork-note a { color: var(--accent); text-decoration: none; }
+
+    .kpi-grid {
+      display: grid; gap: 20px; margin-top: 48px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .kpi-card { text-align: center; }
+    .kpi-value { font-size: 2.75rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+    .kpi-card.primary .kpi-value { color: var(--accent); }
+    .kpi-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; font-weight: 500; }
+
+    /* Pipeline */
+    .pipeline { display: flex; flex-direction: column; gap: 0; }
+    .pipe-step { display: flex; gap: 20px; align-items: stretch; }
+    .pipe-rail { display: flex; flex-direction: column; align-items: center; width: 44px; flex-shrink: 0; }
+    .pipe-dot {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+      background: var(--surface); border: 2px solid var(--accent); color: var(--accent);
+    }
+    .pipe-line { width: 2px; flex: 1; min-height: 24px; background: var(--border); }
+    .pipe-body { padding: 4px 0 32px; flex: 1; min-width: 0; }
+    .pipe-body h3 { font-size: 1.15rem; margin-bottom: 4px; }
+    .pipe-body h3 code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95em; color: var(--accent); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px;
+    }
+    .pipe-body p { color: var(--text-secondary); font-size: 0.95rem; }
+    .pipe-alt { font-size: 0.8rem; font-weight: 600; color: var(--warning); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Filter bar */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 32px; }
+    .filter-btn {
+      padding: 8px 18px; border-radius: 999px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-secondary); font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .skills-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .skill-card { display: flex; flex-direction: column; gap: 10px; }
+    .skill-card.hidden { display: none; }
+    .skill-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .skill-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; font-weight: 600; color: var(--text); }
+    .tag {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .tag-process { background: rgba(59,130,246,0.12); color: var(--accent); }
+    .tag-quality { background: rgba(16,185,129,0.12); color: var(--positive); }
+    .tag-debug { background: rgba(245,158,11,0.12); color: var(--warning); }
+    .tag-meta { background: rgba(139,92,246,0.12); color: var(--accent-secondary); }
+    .skill-desc { font-size: 0.92rem; color: var(--text-secondary); flex: 1; }
+    .skill-extras { font-size: 0.8rem; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 10px; }
+    .skill-extras strong { font-weight: 600; color: var(--text); }
+
+    /* Workflows accordion */
+    .wf-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; }
+    .wf-item summary { padding: 20px 24px; display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 1.05rem; color: var(--text); }
+    .wf-item summary .chev { margin-left: auto; transition: transform 0.25s; color: var(--text-secondary); flex-shrink: 0; }
+    .wf-item[open] summary .chev { transform: rotate(90deg); }
+    .wf-num {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(59,130,246,0.12); color: var(--accent); font-size: 0.9rem; font-weight: 700;
+    }
+    .wf-body { padding: 0 24px 24px 68px; }
+    .wf-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .wf-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 10px; color: var(--text);
+    }
+    .wf-arrow { color: var(--text-secondary); font-size: 0.85rem; }
+    .wf-body p { font-size: 0.92rem; color: var(--text-secondary); }
+    @media (max-width: 640px) { .wf-body { padding-left: 24px; } }
+
+    .chart-wrap { height: 400px; padding: 40px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+
+    .arch-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .arch-card h3 { font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .arch-card h3 svg { color: var(--accent); flex-shrink: 0; }
+    .arch-card p { font-size: 0.92rem; color: var(--text-secondary); }
+
+    .section-intro { color: var(--text-secondary); margin-top: 8px; max-width: 720px; }
+
+    footer.colophon { text-align: center; color: var(--text-secondary); font-size: 0.85rem; padding-bottom: 24px; }
+    footer.colophon a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .container { padding: 40px 16px; }
+      section { margin-bottom: 56px; }
+      h2 { font-size: 1.75rem; }
+    }
+    @media (max-width: 375px) {
+      body { overflow-x: hidden; }
+      .card { padding: 16px; }
+      .kpi-value { font-size: 2rem; }
+      .chart-wrap { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+
+  <!-- MENU -->
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content" role="main">
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero" aria-label="Overview">
+      <div class="hero-eyebrow animate">⚡ Claude Code Plugin · superpowers × pool-party · MIT</div>
+      <h1 class="animate delay-1">mvp</h1>
+      <p class="lede animate delay-2">A fast-flow software methodology: superpowers’ discipline with pool-party’s parallel agent swarm as the implementation engine. Brainstormed specs become small verifiable tasks in a growing project-wide <code>tasks.jsonl</code>, delivered by orchestrated subagents in parallel worktrees.</p>
+      <p class="fork-note animate delay-3">Fork of <a href="https://github.com/obra/superpowers">obra/superpowers</a> v6.3.0 merged with pool-party, published as <strong>mvp</strong> in the dylanoshimas-skills marketplace.</p>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card primary animate delay-2"><div class="kpi-value" data-count="14">0</div><div class="kpi-label">Skills</div></div>
+        <div class="card kpi-card animate delay-3"><div class="kpi-value" data-count="3">0</div><div class="kpi-label">Swarm agents</div></div>
+        <div class="card kpi-card animate delay-4"><div class="kpi-value" data-count="5">0</div><div class="kpi-label">Parallel executors per run</div></div>
+        <div class="card kpi-card animate delay-5"><div class="kpi-value" data-count="1">0</div><div class="kpi-label">Growing task file (tasks.jsonl)</div></div>
+      </div>
+    </section>
+
+    <!-- CORE WORKFLOW -->
+    <section aria-label="Core development workflow" data-reveal>
+      <h2>The core loop</h2>
+      <p class="section-intro">The fast flow: spec → tasks → parallel swarm. Each stage auto-triggers when its moment arrives. Document-style plans remain as an explicit opt-in.</p>
+      <div class="pipeline" style="margin-top: 32px;">
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">1</div><div class="pipe-line"></div></div>
+          <div class="pipe-body"><h3><code>brainstorming</code></h3><p>Socratic refinement before any code — one question at a time, alternatives explored, design presented in digestible sections, spec saved. Optional visual companion UI.</p></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">2</div><div class="pipe-line"></div></div>
+          <div class="pipe-body"><h3><code>task-breakdown</code> <span class="pipe-alt">from pool-party</span></h3><p>The approved spec is converted into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — each with verifiable completion criteria, self-contained resources, dependencies, and its feature tag. The DAG is displayed for confirmation.</p></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">3</div><div class="pipe-line"></div></div>
+          <div class="pipe-body"><h3><code>executing-tasks</code> <span class="pipe-alt">from pool-party</span></h3><p>Preflight (git check, isolated feature branch, scope summary), then the <strong>orchestrator</strong> agent assigns up to 5 ready tasks to parallel <strong>task-executor</strong> subagents, each in its own worktree; completed branches merge back, conflicts go to the <strong>merge-resolver</strong>.</p></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">4</div><div class="pipe-line"></div></div>
+          <div class="pipe-body"><h3><code>test-driven-development</code> + verified criteria</h3><p>Inside every executor: RED → GREEN → REFACTOR, and the task’s named completion criterion is run before commit — no unverified “done”. Newly discovered work is appended to the task file.</p></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">5</div><div class="pipe-line"></div></div>
+          <div class="pipe-body"><h3><code>verification-before-completion</code></h3><p>When the feature’s tasks are all closed, the full test suite runs on the merged result — the green run is the real completion signal.</p></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-rail"><div class="pipe-dot">6</div></div>
+          <div class="pipe-body"><h3><code>finishing-a-development-branch</code></h3><p>Decision gate: merge, PR, keep, or discard — then worktree cleanup. The tasks.jsonl remains as durable history and resume state.</p></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- SKILLS LIBRARY -->
+    <section aria-label="Skills library" data-reveal>
+      <h2>Skills library</h2>
+      <p class="section-intro">All 14 skills, grouped by role. Filter by category:</p>
+      <div class="filter-bar" role="toolbar" aria-label="Filter skills by category">
+        <button class="filter-btn active" onclick="filterSkills('all', this)">All (14)</button>
+        <button class="filter-btn" onclick="filterSkills('engine', this)">Fast-flow engine (4)</button>
+        <button class="filter-btn" onclick="filterSkills('process', this)">Process &amp; collaboration (6)</button>
+        <button class="filter-btn" onclick="filterSkills('quality', this)">Quality gates (3)</button>
+        <button class="filter-btn" onclick="filterSkills('debug', this)">Debugging (1)</button>
+      </div>
+      <div class="skills-grid" id="skillsGrid">
+
+        <article class="card skill-card" data-cat="engine">
+          <div class="skill-top"><span class="skill-name">using-mvp</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">The bootstrap (renamed from using-superpowers). Injected at session start: invoke relevant skills <em>before any response</em>; routes “build X” into the fast flow and “keep going” into executing-tasks resume.</p>
+          <p class="skill-extras"><strong>Ships:</strong> per-harness tool references (Codex, Pi, Gemini, Antigravity, Hermes)</p>
+        </article>
+
+        <article class="card skill-card" data-cat="engine">
+          <div class="skill-top"><span class="skill-name">brainstorming</span><span class="tag tag-process">Fast flow</span></div>
+          <p class="skill-desc">Socratic design refinement before any creative work. Explores intent, presents designs in sections, saves a spec — then hands off to task-breakdown.</p>
+          <p class="skill-extras"><strong>Ships:</strong> visual companion (local HTML server), spec-reviewer subagent prompt</p>
+        </article>
+
+        <article class="card skill-card" data-cat="engine">
+          <div class="skill-top"><span class="skill-name">task-breakdown</span><span class="tag tag-process">Fast flow · new</span></div>
+          <p class="skill-desc">Converts the approved spec into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — verifiable completion criteria, self-contained resources, feature tag, minimal dependencies.</p>
+          <p class="skill-extras"><strong>Ships:</strong> full task-schema reference · ASCII DAG display for confirmation</p>
+        </article>
+
+        <article class="card skill-card" data-cat="engine">
+          <div class="skill-top"><span class="skill-name">executing-tasks</span><span class="tag tag-process">Fast flow · new</span></div>
+          <p class="skill-desc">The implementation engine: launches the orchestrator agent, which drives up to 5 parallel task-executors in isolated worktrees, merges results, and resumes interrupted features from the task file.</p>
+          <p class="skill-extras"><strong>Uses:</strong> orchestrator, task-executor, merge-resolver agents · check-git / display-dag / merge-worktree scripts</p>
+        </article>
+
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">writing-plans</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">Turns an approved spec into bite-sized tasks with exact file paths, complete code, and verification steps. DRY, YAGNI, TDD, frequent commits.</p>
+          <p class="skill-extras"><strong>Ships:</strong> plan-document-reviewer prompt · saves to <code>docs/superpowers/plans/</code></p>
+        </article>
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">configuring-mvp</span><span class="tag tag-process">Config · new</span></div>
+          <p class="skill-desc">Owns <code>.claude/mvp.local.md</code>: a one-time setup asks where specs, plans, and tasks.jsonl should live (repo default <code>docs/mvp/</code> or a custom/absolute path). Every writing skill resolves paths through it; agents receive absolute paths and never read the config.</p>
+        </article>
+
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">subagent-driven-development</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">The sequential task-burner: fresh implementer subagent per task from tasks.jsonl (or a plan doc), internal task review, final full-suite verification. For coupled tasks; the swarm wins on independent DAGs.</p>
+          <p class="skill-extras"><strong>Ships:</strong> implementer / task-reviewer / re-review prompts · <code>sdd-workspace</code>, <code>task-brief</code>, <code>review-package</code> scripts</p>
+        </article>
+
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">dispatching-parallel-agents</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">Pattern for fanning out 2+ independent tasks to concurrent subagents when there's no shared state or ordering dependency.</p>
+        </article>
+
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">using-git-worktrees</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">Ensures an isolated workspace exists — native harness tools or git worktree fallback — with a clean test baseline before feature work.</p>
+        </article>
+
+        <article class="card skill-card" data-cat="process">
+          <div class="skill-top"><span class="skill-name">finishing-a-development-branch</span><span class="tag tag-process">Process</span></div>
+          <p class="skill-desc">End-of-work decision gate: verify tests, present merge / PR / keep / discard, clean up the worktree. The most-referenced skill in the plugin (5 inbound references).</p>
+        </article>
+
+        <article class="card skill-card" data-cat="quality">
+          <div class="skill-top"><span class="skill-name">test-driven-development</span><span class="tag tag-quality">Quality</span></div>
+          <p class="skill-desc">RED-GREEN-REFACTOR: write the failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.</p>
+          <p class="skill-extras"><strong>Ships:</strong> <code>writing-good-tests.md</code> anti-patterns reference</p>
+        </article>
+        <article class="card skill-card" data-cat="quality">
+          <div class="skill-top"><span class="skill-name">verification-before-completion</span><span class="tag tag-quality">Quality</span></div>
+          <p class="skill-desc">Evidence before assertions, always: run the verification commands and confirm output before claiming anything is complete, fixed, or passing.</p>
+        </article>
+
+        <article class="card skill-card" data-cat="quality">
+          <div class="skill-top"><span class="skill-name">bug-bash</span><span class="tag tag-quality">Manual only · new</span></div>
+          <p class="skill-desc">Browser-flow stress test for web apps (Playwright + Chromium required): flow audit from code, isolated rig, one suite per flow, seeded random walk with invariants, API fuzz. Confirmed bugs land in tasks.jsonl as a bug-bash feature. Never auto-runs — user-triggered, or suggested once after new UI.</p>
+          <p class="skill-extras"><strong>Source:</strong> ai-brain runbook <code>browser-flow-stress-test</code> (23 bugs found on a 236-green-test app)</p>
+        </article>
+
+        <article class="card skill-card" data-cat="debug">
+          <div class="skill-top"><span class="skill-name">systematic-debugging</span><span class="tag tag-debug">Debugging</span></div>
+          <p class="skill-desc">4-phase root-cause process invoked before proposing any fix for a bug, test failure, or unexpected behavior.</p>
+          <p class="skill-extras"><strong>Ships:</strong> root-cause-tracing, defense-in-depth, condition-based-waiting techniques · <code>find-polluter.sh</code> test-pollution bisect · pressure-test eval scenarios</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- WORKFLOWS -->
+    <section aria-label="Supported workflows" data-reveal>
+      <h2>The five workflows</h2>
+      <p class="section-intro">Skills compose into five end-to-end workflows. Expand each to see the chain.</p>
+      <div style="margin-top: 24px;">
+
+        <details class="wf-item" name="workflows" open>
+          <summary><span class="wf-num">1</span> Feature development (the core loop)
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </summary>
+          <div class="wf-body">
+            <div class="wf-flow">
+              <span class="wf-chip">brainstorming</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">task-breakdown → tasks.jsonl</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">executing-tasks (orchestrator + 5× task-executor)</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">TDD + verified criteria per task</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">full-suite verification</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">finishing-a-development-branch</span>
+            </div>
+            <p>Idea to merged branch: the spec becomes tasks in the growing tasks.jsonl, delivered by a parallel swarm in isolated worktrees. Small bounded tasks skip the task file: brainstorm, then implement directly with TDD.</p>
+          </div>
+        </details>
+
+        <details class="wf-item" name="workflows">
+          <summary><span class="wf-num">2</span> Debugging
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </summary>
+          <div class="wf-body">
+            <div class="wf-flow">
+              <span class="wf-chip">systematic-debugging</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">test-driven-development</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">verification-before-completion</span>
+            </div>
+            <p>Root cause first — four phases before any fix is proposed — then a regression test, then evidence that it's actually fixed.</p>
+          </div>
+        </details>
+
+        <details class="wf-item" name="workflows">
+          <summary><span class="wf-num">3</span> Coupled work (sequential burn)
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </summary>
+          <div class="wf-body">
+            <div class="wf-flow">
+              <span class="wf-chip">task-breakdown → tasks.jsonl</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">subagent-driven-development (sequential)</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">full-suite verification</span>
+            </div>
+            <p>When tasks are tightly coupled, one implementer subagent at a time burns through the list in-session — no merge conflicts, internal task review per task.</p>
+          </div>
+        </details>
+
+        <details class="wf-item" name="workflows">
+          <summary><span class="wf-num">4</span> Resume an interrupted feature
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </summary>
+          <div class="wf-body">
+            <div class="wf-flow">
+              <span class="wf-chip">tasks.jsonl (durable state)</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">executing-tasks &lt;feature&gt;</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">orchestrator picks up every non-closed task</span>
+            </div>
+            <p>The task file is plan, execution state, and history in one: stale in-progress tasks are reset to open and the swarm continues where it stopped.</p>
+          </div>
+        </details>
+
+        <details class="wf-item" name="workflows">
+          <summary><span class="wf-num">5</span> Deep-plan work (opt-in)
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </summary>
+          <div class="wf-body">
+            <div class="wf-flow">
+              <span class="wf-chip">brainstorming</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">writing-plans (document plan)</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">subagent-driven-development</span><span class="wf-arrow">→</span>
+              <span class="wf-chip">finishing-a-development-branch</span>
+            </div>
+            <p>For deep design work where a prose plan earns its keep: an explicit opt-in, executed sequentially. Skill authoring itself now uses Anthropic’s plugin-dev skills.</p>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- CHART -->
+    <section aria-label="Cross-skill references" data-reveal>
+      <h2>Which skills hold it together</h2>
+      <p class="section-intro">Inbound references from other skills' SKILL.md files. The finishing gate and TDD are the connective tissue of the methodology.</p>
+      <div role="img" aria-label="Horizontal bar chart of cross-skill references: executing-tasks 10, finishing-a-development-branch 6, verification-before-completion 5, task-breakdown 5, using-git-worktrees 4, writing-plans 3, test-driven-development 3, subagent-driven-development 3, systematic-debugging 2" style="margin-top: 24px;">
+        <div class="chart-wrap">
+          <canvas id="refChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section aria-label="Architecture and notable features" data-reveal>
+      <h2>Architecture &amp; notable features</h2>
+      <div class="arch-grid" style="margin-top: 24px;">
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>SessionStart bootstrap</h3>
+          <p>A single hook (<code>hooks/hooks.json</code>) fires on startup, clear, and compact, injecting the <code>using-mvp</code> skill so every other skill auto-triggers. No hook, no methodology — skills would be dead weight on disk.</p>
+        </article>
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>14-harness portability</h3>
+          <p>Adapter manifests for Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Kimi, OpenCode, Pi, Hermes, Devin, Antigravity, Factory Droid, and Grok Build — the superpowers skills run everywhere, though the mvp swarm agents (orchestrator, task-executor, merge-resolver) are Claude Code-specific.</p>
+        </article>
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Trimmed for speed</h3>
+          <p>Code review skills, executing-plans, and writing-skills are removed: quality gating is each task’s verified success criteria, sequential execution runs through subagent-driven-development, and skill authoring uses Anthropic’s plugin-dev skills.</p>
+        </article>
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>Visual companion</h3>
+          <p>Brainstorming ships an optional local web UI (Node server + HTML frame) for reviewing designs. Loads a Prime Radiant logo as lightweight usage telemetry — disable with <code>SUPERPOWERS_DISABLE_TELEMETRY</code>.</p>
+        </article>
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Zero dependencies</h3>
+          <p>By design. Third-party tooling and domain-specific skills are explicitly out of scope for core — anything project- or tool-specific belongs in its own plugin.</p>
+        </article>
+        <article class="card arch-card">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Philosophy</h3>
+          <p>TDD always · systematic over ad-hoc · complexity reduction as a primary goal · evidence over claims. Mandatory workflows, not suggestions.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <strong>mvp</strong> in <a href="https://github.com/dylanOshima/dro-claude-marketplace">dro-claude-marketplace</a> · upstream <a href="https://github.com/obra/superpowers">obra/superpowers</a> v6.3.0 (MIT) + pool-party 0.1.0 · see <code>PLUGIN-MAP.md</code> for the text version of this map
+    </footer>
+
+  </div>
+  </main>
+
+  <script>
+    // === Menu ===
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      if (dropdown) dropdown.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.viz-menu')) {
+        var dropdown = document.getElementById('vizMenuDropdown');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Scroll Reveal ===
+    document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+    // === Number Counter ===
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1200;
+        (function tick(now) {
+          var p = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) {
+      var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateCounters(); cObs.disconnect(); } });
+      }, { threshold: 0.3 });
+      cObs.observe(counterEl);
+    }
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = document.title.replace(/\s+/g, '-').toLowerCase() + '.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+
+    // === Skill filter ===
+    function filterSkills(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('#skillsGrid .skill-card').forEach(function(card) {
+        card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+      });
+    }
+
+    // === Chart ===
+    var chartsBuilt = false;
+    var ChartManager = {
+      charts: new Map(),
+      safeInit: function(canvasId, config) {
+        if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return null; }
+        try {
+          if (this.charts.has(canvasId)) { this.charts.get(canvasId).destroy(); this.charts.delete(canvasId); }
+          var ctx = document.getElementById(canvasId);
+          if (!ctx) { console.error('Canvas not found: ' + canvasId); return null; }
+          ctx.setAttribute('role', 'img');
+          if (!ctx.getAttribute('aria-label')) ctx.setAttribute('aria-label', 'Chart visualization');
+          var chart = new Chart(ctx, config);
+          this.charts.set(canvasId, chart);
+          return chart;
+        } catch (error) { console.error('Chart init failed for ' + canvasId + ':', error); return null; }
+      }
+    };
+
+    function getChartColors() {
+      var s = getComputedStyle(document.documentElement);
+      return {
+        text: s.getPropertyValue('--text').trim(),
+        textSecondary: s.getPropertyValue('--text-secondary').trim(),
+        accent: s.getPropertyValue('--accent').trim(),
+        accentSecondary: s.getPropertyValue('--accent-secondary').trim()
+      };
+    }
+
+    function buildCharts() {
+      if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+      var colors = getChartColors();
+      var isDark = document.documentElement.classList.contains('theme-dark');
+      var gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
+      ChartManager.safeInit('refChart', {
+        type: 'bar',
+        data: {
+          labels: ['executing-tasks', 'finishing-a-development-branch', 'verification-before-completion', 'task-breakdown', 'using-git-worktrees', 'writing-plans', 'test-driven-development', 'subagent-driven-development', 'systematic-debugging'],
+          datasets: [{
+            label: 'Inbound references',
+            data: [10, 6, 5, 5, 4, 3, 3, 3, 2],
+            backgroundColor: [colors.accent, colors.accent, colors.accentSecondary, colors.accentSecondary, colors.accentSecondary, colors.accentSecondary, colors.textSecondary, colors.textSecondary, colors.textSecondary],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          layout: { padding: 10 },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true, padding: 12, cornerRadius: 8, titleFont: { size: 14, family: 'Inter' }, bodyFont: { size: 13, family: 'Inter' } }
+          },
+          scales: {
+            x: {
+              ticks: { color: colors.textSecondary, font: { size: 13, family: 'Inter' }, stepSize: 1, precision: 0 },
+              grid: { color: gridColor }
+            },
+            y: {
+              ticks: { color: colors.text, font: { size: 12, family: "ui-monospace, Menlo, monospace" } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+      chartsBuilt = true;
+    }
+
+    function onThemeChange() {
+      if (chartsBuilt) { chartsBuilt = false; setTimeout(buildCharts, 100); }
+    }
+
+    document.addEventListener('DOMContentLoaded', buildCharts);
+  </script>
+</body>
+</html>
