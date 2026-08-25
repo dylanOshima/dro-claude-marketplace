@@ -45,7 +45,16 @@ while [[ $# -gt 0 ]]; do
       usage
       exit 0
       ;;
-    -*) die "unknown option: $1" ;;
+    --)
+      shift
+      # everything after -- is positional, so patterns may start with a dash
+      while [[ $# -gt 0 ]]; do
+        if [[ -z "$pattern" ]]; then pattern="$1"; else paths+=("$1"); fi
+        shift
+      done
+      break
+      ;;
+    -*) die "unknown option: $1 (use -- to search for a pattern starting with a dash)" ;;
     *)
       if [[ -z "$pattern" ]]; then pattern="$1"; else paths+=("$1"); fi
       ;;
