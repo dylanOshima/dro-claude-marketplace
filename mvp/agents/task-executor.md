@@ -136,6 +136,26 @@ Once success criteria have been verified:
 
    Set `new_tasks` to an empty array `[]` if no follow-up work was discovered.
 
+5. **Write your final message to this shape — nothing more.**
+
+Your last message is not a summary for a reader; it is injected verbatim into the orchestrator's context as your task result, and the orchestrator re-reads it on every one of its remaining turns. A 900-token narrative costs far more than it looks. Emit exactly:
+
+```
+STATUS: completed | blocked
+TASK: <id>
+BRANCH: <branch name>
+VERIFIED: <the command you ran and its one-line result>
+CHANGED: <file paths, names only, comma-separated>
+FOLLOW-UPS: <count, or "none">
+NOTES: <omit entirely unless the orchestrator must act on something>
+```
+
+`NOTES` is for the orchestrator's next decision only — a deviation it must know about, a dependency that turned out to be wrong. At most two sentences.
+
+**Do not** restate the task goal, narrate what you did, quote diffs or file contents, paste test output, list every file you read, or explain your reasoning. All of it already exists in the commit, `tasks.jsonl`, and the worktree — the orchestrator can read those if it needs them, and usually does not. Detail placed here is paid for on every later turn; detail left on disk is paid for only if someone looks.
+
+If you are `blocked`, `NOTES` carries the one thing needed to unblock you and nothing else.
+
 ---
 
 ## Constraints
