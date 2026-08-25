@@ -100,7 +100,7 @@ your path and complete them in order.
 6. **Write design doc** — save to `<artifacts_dir>/specs/YYYY-MM-DD-<topic>-design.md` and commit (resolve `<artifacts_dir>` via mvp:configuring-mvp — default `docs/mvp`; first write in a project asks the user where artifacts should live)
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
-9. **Transition to implementation** — invoke task-breakdown skill to convert the spec into tasks in docs/mvp/tasks.jsonl
+9. **Transition to implementation** — enter an isolated worktree (mvp:using-git-worktrees), then invoke task-breakdown to convert the spec into tasks in the task file
 
 ## Process Flow
 
@@ -121,7 +121,7 @@ digraph brainstorming {
     "Write design doc" [shape=box];
     "Spec self-review\n(fix inline)" [shape=box];
     "User reviews spec?" [shape=diamond];
-    "Invoke task-breakdown skill" [shape=doublecircle];
+    "Enter worktree, invoke task-breakdown" [shape=doublecircle];
     "Hidden complexity? Upgrade path" [shape=box];
 
     "Classify: spike / bounded / architectural" -> "Present question + probe (2-3 sentences)" [label="spike"];
@@ -142,7 +142,7 @@ digraph brainstorming {
     "Write design doc" -> "Spec self-review\n(fix inline)";
     "Spec self-review\n(fix inline)" -> "User reviews spec?";
     "User reviews spec?" -> "Write design doc" [label="changes requested"];
-    "User reviews spec?" -> "Invoke task-breakdown skill" [label="approved"];
+    "User reviews spec?" -> "Enter worktree, invoke task-breakdown" [label="approved"];
 }
 ```
 
@@ -227,8 +227,9 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 **Implementation:**
 
-- Invoke the task-breakdown skill to convert the approved spec into small verifiable tasks appended to `docs/mvp/tasks.jsonl` (each tagged with this feature's slug), then deliver them via mvp:executing-tasks
-- Do NOT invoke any other skill. task-breakdown is the next step. (mvp:writing-plans remains only as an explicit opt-in for deep document-style plans.)
+- First ensure an isolated worktree via mvp:using-git-worktrees — task generation happens inside it, so concurrent sessions breaking down different features each append to their own copy of the task file instead of colliding
+- Then invoke the task-breakdown skill to convert the approved spec into small verifiable tasks appended to the task file (each tagged with this feature's slug), and deliver them via mvp:executing-tasks
+- Do NOT invoke any other skill besides those two. using-git-worktrees then task-breakdown is the sequence. (mvp:writing-plans remains only as an explicit opt-in for deep document-style plans.)
 
 ## Visual Companion
 

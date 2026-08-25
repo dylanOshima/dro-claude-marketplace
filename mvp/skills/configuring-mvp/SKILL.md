@@ -55,7 +55,7 @@ Ask your human partner — one question, two options plus free-form:
 > **Where should mvp save its working documents** (specs, plans, tasks.jsonl)?
 >
 > 1. **In this repo at `docs/mvp/`** (recommended) — artifacts version with the code and double as project history.
-> 2. **Custom path** — another repo-relative directory, or an absolute path (e.g. a notes vault). Note: outside the repo, artifacts don't version with the code, and parallel task-executors in worktrees will share one live task file.
+> 2. **Custom path** — another repo-relative directory, or an absolute path (e.g. a notes vault). Note: outside the repo, artifacts don't version with the code, and worktree isolation is lost — concurrent sessions generating tasks, and parallel task-executors, all share one live task file.
 
 Then:
 

@@ -19,7 +19,7 @@ Exit 0 → continue. Exit 1 → ask your human partner: "Task execution needs a 
 
 ## Step 2: Ensure an Isolated Feature Branch
 
-Use `mvp:using-git-worktrees` to make sure you are on an isolated feature branch (or worktree) with a clean test baseline — the orchestrator merges each task's worktree branch back into the branch it was launched from, so never run from `main` directly.
+The worktree normally already exists — task-breakdown created it before appending tasks, and this feature's tasks.jsonl lines live on its branch. Verify you are in it (`mvp:using-git-worktrees`; create one now only if resuming a feature without it) with a clean test baseline — the orchestrator merges each task's worktree branch back into the branch it was launched from, so never run from `main` directly.
 
 ## Step 3: Scope the Run
 
@@ -45,6 +45,7 @@ If every task for the feature is already `closed`, say so and skip to Step 5.
 ## Step 4: Launch the Orchestrator
 
 Spawn the `mvp:orchestrator` agent with:
+- Integration worktree path: the **absolute path** of the worktree you are in (`git rev-parse --show-toplevel`). The orchestrator passes this to every merge so task branches land on this feature's branch and never on the caller's default cwd
 - Task file path: the resolved `<artifacts_dir>/tasks.jsonl` as an **absolute path** (agents never read the config themselves)
 - Feature name: `<feature>`
 - Model map: from the `models` key in `.claude/mvp.local.md` if present, else the defaults `low: haiku, medium: sonnet, high: inherit` — the orchestrator picks each executor's model from its task's `complexity` and escalates one tier on retry
@@ -58,9 +59,10 @@ While it runs, relay its one-line status updates. Do not second-guess merged wor
 
 When the orchestrator reports all of the feature's tasks `closed`:
 
-1. Run the full test suite on the merged result — a green run here is the real completion signal (`mvp:verification-before-completion`).
-2. **REQUIRED SUB-SKILL:** invoke `mvp:finishing-a-development-branch` to integrate the feature (merge / PR / keep / discard) and clean up.
-3. If the feature shipped or changed web UI, you may **suggest** (one sentence, never run unprompted): "This added new UI — want a bug bash (`mvp:bug-bash`) before moving on?"
+1. Confirm the merges landed where they should: `git log --oneline -n <task count>` in this worktree should show the task merge commits on **this feature's branch**, and the default branch should be untouched. A merge that ran from the wrong directory shows up here.
+2. Run the full test suite on the merged result — a green run here is the real completion signal (`mvp:verification-before-completion`). Report only counts you read from this run's output, and name the command that produced them; never quote figures from an earlier run or from expectation.
+3. **REQUIRED SUB-SKILL:** invoke `mvp:finishing-a-development-branch` to integrate the feature (merge / PR / keep / discard) and clean up.
+4. If the feature shipped or changed web UI, you may **suggest** (one sentence, never run unprompted): "This added new UI — want a bug bash (`mvp:bug-bash`) before moving on?"
 
 ## Resuming
 

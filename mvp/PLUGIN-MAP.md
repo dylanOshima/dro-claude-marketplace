@@ -18,6 +18,7 @@ subagents to deliver them in parallel worktrees.
 
 ```
 idea → brainstorming (spec, docs/mvp/specs/)
+     → using-git-worktrees (isolated worktree BEFORE task generation)
      → task-breakdown (append tasks to docs/mvp/tasks.jsonl, tagged by feature)
      → executing-tasks (orchestrator + parallel task-executors in worktrees)
          ↳ per task: TDD + verified completion criteria; merge-resolver on conflicts
@@ -42,7 +43,9 @@ idea → brainstorming (spec, docs/mvp/specs/)
  "resources": ["src/api/auth/", "docs/mvp/specs/2026-08-24-user-auth-design.md#Proposed-Approach"]}
 ```
 
-- IDs are file-wide and sequential across features; existing lines are never rewritten.
+- IDs are file-wide and sequential across features; existing lines are never rewritten. Breakdown
+  happens inside a worktree, so concurrent sessions generating tasks append to their own copies;
+  append-append merge conflicts resolve mechanically (keep both, renumber the later feature's IDs).
 - `feature` groups tasks; the orchestrator scopes each run to one feature.
 - `complexity` (`low`/`medium`/`high`, default `medium`) picks the executor's model — defaults
   `haiku`/`sonnet`/session model, configurable via the `models` map in `.claude/mvp.local.md`;
@@ -58,7 +61,7 @@ idea → brainstorming (spec, docs/mvp/specs/)
 | Skills library | `skills/` (14 skills) | The methodology |
 | Agents (from pool-party) | `agents/` — orchestrator, task-executor, merge-resolver | The parallel implementation engine |
 | SessionStart hook | `hooks/hooks.json` → `hooks/session-start` | Injects the `using-mvp` bootstrap so skills auto-trigger |
-| Engine scripts | `scripts/check-git.sh`, `scripts/display-dag.py`, `scripts/merge-worktree.sh` | Git preflight, ASCII DAG rendering, worktree merging |
+| Engine scripts | `scripts/check-git.sh`, `scripts/display-dag.py`, `scripts/merge-worktree.sh` | Git preflight, ASCII DAG rendering, worktree merging. `merge-worktree.sh` takes the integration worktree as a required third argument and runs every git command with `git -C` — it must never inherit the caller's cwd, or task branches merge into the default branch (regression-tested in `tests/merge-worktree/`) |
 | Multi-harness adapters | `.codex-plugin/`, `.cursor-plugin/`, etc. (upstream) | Superpowers skills run on 14 harnesses; the mvp swarm agents are Claude Code-specific |
 | Tests | `tests/` | Plugin infra tests (bootstrap paths updated to `using-mvp`) |
 

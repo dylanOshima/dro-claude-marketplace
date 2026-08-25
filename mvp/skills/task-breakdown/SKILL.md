@@ -11,6 +11,12 @@ Convert an approved spec into a DAG of small, independently executable tasks, ap
 
 This replaces document-style implementation plans as the default flow. The task file is the plan — it grows feature by feature and is the single source of truth for what has been built and what remains. (For rare deep-design work where a prose plan genuinely helps, `mvp:writing-plans` still exists as the fallback.)
 
+## Precondition: Work in an Isolated Worktree
+
+**REQUIRED SUB-SKILL:** `mvp:using-git-worktrees` — enter (or verify) an isolated worktree on this feature's branch **before appending any tasks**. The task file is shared, growing state: two sessions generating tasks in the same checkout would interleave appends and collide on IDs. In a worktree, each session appends to its own copy, and git reconciles at merge time.
+
+**Merge rule for concurrent breakdowns:** because the file is append-only, two branches appending different features conflict at end-of-file when they merge. Resolution is mechanical: keep both features' lines, and if IDs collide (both continued from the same last line), renumber the later-merging feature's tasks to continue the sequence — updating that feature's internal `dependencies` references to the renumbered IDs. Never renumber the already-merged feature.
+
 ## Inputs
 
 - **Artifacts dir:** resolve `<artifacts_dir>` via mvp:configuring-mvp (reads `.claude/mvp.local.md`; default `docs/mvp`; runs the one-time setup ask if no config exists). All paths below derive from it.
@@ -54,7 +60,7 @@ One JSON object per line. See `references/task-schema.md` for full field documen
 }
 ```
 
-- **IDs are file-wide and sequential** (T001, T002, …). New features continue the sequence from the last line — never restart at T001.
+- **IDs are file-wide and sequential** (T001, T002, …). New features continue the sequence from the last line visible in this worktree — never restart at T001. (A concurrent session may claim the same range on its own branch; the merge rule above renumbers on conflict.)
 - **Status values:** `open`, `in_progress`, `closed`, `blocked`
 - **Complexity** (`low` / `medium` / `high`, default `medium`) sets which model executes the task — see below.
 - **Cross-feature dependencies** are allowed only on tasks that are already `closed`.

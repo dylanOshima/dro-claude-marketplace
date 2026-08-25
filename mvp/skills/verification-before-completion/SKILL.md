@@ -45,6 +45,7 @@ Skip any step = lying, not verifying
 | Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
+| "9 passed / 40 passed" | That run's output, this session | Counts you remember, expect, or infer |
 | Requirements met | Line-by-line checklist | Tests passing |
 
 ## Red Flags - STOP
@@ -57,6 +58,19 @@ Skip any step = lying, not verifying
 - Thinking "just this once"
 - Tired and wanting work over
 - **ANY wording implying success without having run verification**
+- **Quoting a specific number** — pass counts, timings, coverage — you did not read from output in this session
+
+## Never Report Borrowed Numbers
+
+Specific figures read as evidence, which makes inventing them worse than
+vagueness. A pass count from an earlier run, from the suite's usual result, or
+from what the change "should" produce is fabricated evidence even when it later
+turns out to be right — running the suite afterward and finding the numbers held
+is luck, not verification.
+
+If you have not run it in this session: run it now, or say you have not run it.
+Never publish figures then reconcile them after. When you do report, name the
+command that produced them, so the claim can be checked.
 
 ## Rationalization Prevention
 
