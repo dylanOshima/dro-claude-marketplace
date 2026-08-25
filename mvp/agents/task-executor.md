@@ -136,25 +136,24 @@ Once success criteria have been verified:
 
    Set `new_tasks` to an empty array `[]` if no follow-up work was discovered.
 
-5. **Write your final message to this shape — nothing more.**
+5. **Write your final message to this exact shape — nothing more.**
 
-Your last message is not a summary for a reader; it is injected verbatim into the orchestrator's context as your task result, and the orchestrator re-reads it on every one of its remaining turns. A 900-token narrative costs far more than it looks. Emit exactly:
+`TaskUpdate` is not available in every runtime. When it is missing, this message *is* the completion signal and the orchestrator parses it, so the field names are load-bearing — do not rename, reorder, or omit them. When `TaskUpdate` did work, send this anyway: it must mirror the metadata, not replace it.
 
 ```
-STATUS: completed | blocked
-TASK: <id>
-BRANCH: <branch name>
-VERIFIED: <the command you ran and its one-line result>
-CHANGED: <file paths, names only, comma-separated>
-FOLLOW-UPS: <count, or "none">
-NOTES: <omit entirely unless the orchestrator must act on something>
+STATUS: completed | stuck
+WORKTREE_PATH: <absolute path to your worktree>
+BRANCH_NAME: <your git branch name>
+VERIFICATION: <the command you ran and the summary line you actually saw>
+NEW_TASKS: <JSON array of follow-up tasks, or []>
+NOTES: <omit unless the orchestrator must act on it>
 ```
 
-`NOTES` is for the orchestrator's next decision only — a deviation it must know about, a dependency that turned out to be wrong. At most two sentences.
+`NOTES` is for the orchestrator's next decision only — a deviation it must know about, or files you touched that parallel tasks also touch. At most two sentences. On `STATUS: stuck`, `NOTES` carries what you tried, what failed, and the decision you need, and nothing else.
 
-**Do not** restate the task goal, narrate what you did, quote diffs or file contents, paste test output, list every file you read, or explain your reasoning. All of it already exists in the commit, `tasks.jsonl`, and the worktree — the orchestrator can read those if it needs them, and usually does not. Detail placed here is paid for on every later turn; detail left on disk is paid for only if someone looks.
+**Everything else stays out.** Do not restate the goal, narrate your process, quote diffs or file contents, paste full test output, list files you merely read, or explain your reasoning. That detail already exists in your commit, in `tasks.jsonl`, and in the worktree — the orchestrator can read it if it ever needs to, and usually does not.
 
-If you are `blocked`, `NOTES` carries the one thing needed to unblock you and nothing else.
+This message is injected verbatim into the orchestrator's context and re-read on every one of its remaining turns. Detail placed here is paid for many times over; detail left on disk is paid for only if someone looks.
 
 ---
 

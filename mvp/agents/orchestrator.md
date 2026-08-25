@@ -85,6 +85,19 @@ For each available slot (up to 5 - current_in_progress):
    ```
    Pass the Claude Task ID in the prompt so the executor doesn't need to search for it.
 
+   **Keep the spawn prompt to those fields.** Do not restate the executor's
+   workflow, its constraints, or its reporting format — all of that lives in the
+   `mvp:task-executor` definition, which is already loaded and cached for every
+   executor you spawn. Re-specifying it per spawn costs tokens in *your* context
+   for every task you dispatch and risks contradicting the definition. If an
+   executor needs something the definition does not cover, add one line for that
+   task only.
+
+   Each executor answers with the `STATUS / WORKTREE_PATH / BRANCH_NAME /
+   VERIFICATION / NEW_TASKS / NOTES` block specified in its definition. When
+   `TaskUpdate` metadata is unavailable, read `WORKTREE_PATH`, `BRANCH_NAME`, and
+   `NEW_TASKS` from that block instead.
+
    **Escalation:** when re-dispatching a task whose executor got stuck, crashed, or failed verification, use one tier above the previous attempt (haiku → sonnet → inherit); never re-run a failed task on the same tier twice.
 
 2. Update tasks.jsonl: set task `status` to `"in_progress"`.
