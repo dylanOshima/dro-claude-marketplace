@@ -13,7 +13,13 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## Step 1: Verify Tests
 
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+Run the project's full test suite with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-test.sh` — it detects
+the runner (`npm test` / `cargo test` / `pytest` / `go test ./...`), prints one PASS line on green, and
+on red prints the failing tests rather than the whole reporter. Run the raw command instead if you need
+its full output for a specific reason.
+
+You are at the most expensive point of the session here: everything after the last code change is
+re-read on every remaining turn, so a full green reporter dump is paid for many times over.
 
 **If tests fail**, report the failures and stop — the menu comes after a green suite:
 

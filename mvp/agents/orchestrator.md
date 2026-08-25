@@ -98,6 +98,12 @@ For each available slot (up to 5 - current_in_progress):
    `TaskUpdate` metadata is unavailable, read `WORKTREE_PATH`, `BRANCH_NAME`, and
    `NEW_TASKS` from that block instead.
 
+   When you need to check repository state yourself, use
+   `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-git.sh --repo <path>` — one line covering
+   branch, upstream divergence, dirty counts, and HEAD — rather than a
+   `git status` + `git log` + `git diff` pile, which costs ~20x as much and stays
+   in your context for the rest of the run.
+
    **Escalation:** when re-dispatching a task whose executor got stuck, crashed, or failed verification, use one tier above the previous attempt (haiku → sonnet → inherit); never re-run a failed task on the same tier twice.
 
 2. Update tasks.jsonl: set task `status` to `"in_progress"`.
