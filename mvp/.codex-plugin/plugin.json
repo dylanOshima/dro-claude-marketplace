@@ -1,7 +1,7 @@
 {
-  "name": "superpowers",
+  "name": "mvp",
   "version": "6.7.0",
-  "description": "An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.",
+  "description": "mvp — fast-flow fork of superpowers with pool-party as the implementation engine: brainstorm → task JSONL → parallel subagent delivery",
   "author": {
     "name": "Jesse Vincent",
     "email": "jesse@fsck.com",
@@ -23,9 +23,9 @@
   "skills": "./skills/",
   "hooks": {},
   "interface": {
-    "displayName": "Superpowers",
-    "shortDescription": "Planning, TDD, debugging, and delivery workflows for coding agents",
-    "longDescription": "Use Superpowers to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
+    "displayName": "mvp",
+    "shortDescription": "Brainstorm, task breakdown, and parallel delivery workflows for coding agents",
+    "longDescription": "Use mvp to guide agent work through brainstorming, task breakdown into a tasks.jsonl DAG, test-driven development, systematic debugging, parallel subagent execution, code review, and finish-the-branch workflows.",
     "developerName": "Jesse Vincent",
     "category": "Developer Tools",
     "capabilities": [
