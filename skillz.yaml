@@ -4,6 +4,7 @@ targets: [claude, codex]
 marketplace:
   name: dylanoshimas-skills
   catalog: .claude-plugin/marketplace.json
+  submodules: [pool-party]   # lan-ui (mocktail/vendor) is private: keep it out of CI and the public build
   plugins:
     afk:
       exclude_targets: [codex]
@@ -11,6 +12,9 @@ marketplace:
     chronos:
       exclude_targets: [codex]
       reason: "schedules claude -p and uses CronCreate"
+    mocktail:
+      exclude_targets: [codex]
+      reason: "studio bootstraps the private lan-ui submodule via git submodule update"
 publish:
   branch: skillz-build
 policy:
