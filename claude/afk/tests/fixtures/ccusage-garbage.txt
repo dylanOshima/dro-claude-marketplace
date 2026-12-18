@@ -1,0 +1,1 @@
+npm warn exec ccusage exploded, this is not json

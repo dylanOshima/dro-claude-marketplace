@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "source": "claude",
+  "targets": [
+    "claude",
+    "codex"
+  ],
+  "source_commit": "3c64f558552235b7d1f0cfcb1611768745012d41",
+  "action_ref": "",
+  "per_target": [
+    {
+      "harness": "claude",
+      "compatibility": "portable",
+      "degraded_features": [],
+      "diagnostics": []
+    },
+    {
+      "harness": "codex",
+      "compatibility": "portable",
+      "degraded_features": [],
+      "diagnostics": []
+    }
+  ],
+  "per_plugin": [
+    {
+      "name": "pool-party",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": [
+            "info: pool-party: commands/pool-party.md: dropped command pool-party: skill of same name exists (remedy: rename the command or remove skills/pool-party/ to keep the command)",
+            "info: pool-party: agents/merge-resolver.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: pool-party: agents/orchestrator.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: pool-party: agents/task-executor.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "remember-that",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": [
+            "info: remember-that: commands/remember-that.md: dropped command remember-that: skill of same name exists (remedy: rename the command or remove skills/remember-that/ to keep the command)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "brandy",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": [
+            "info: brandy: agents/brand-strategist.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: brandy: agents/clarifier.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: brandy: agents/creative-director.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: brandy: agents/design-system-architect.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: brandy: agents/design-system-integrator.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: brandy: agents/designer.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "mocktail",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "excluded",
+          "reason": "studio bootstraps the private lan-ui submodule via git submodule update",
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "promptly",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": [
+            "info: promptly: agents/dataset-builder.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: promptly: agents/eval-runner.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: promptly: agents/prompt-drafter.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "chronos",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "excluded",
+          "reason": "schedules claude -p and uses CronCreate",
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "visualize",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "name": "mvp",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "built",
+          "diagnostics": [
+            "info: mvp: agents/merge-resolver.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: mvp: agents/orchestrator.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
+            "info: mvp: agents/task-executor.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "afk",
+      "targets": {
+        "claude": {
+          "status": "built",
+          "diagnostics": []
+        },
+        "codex": {
+          "status": "excluded",
+          "reason": "resumes the Claude CLI after usage-limit reset",
+          "diagnostics": []
+        }
+      }
+    }
+  ],
+  "checksums": "SHA256SUMS"
+}

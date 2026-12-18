@@ -1,0 +1,8 @@
+{
+  "name": "pool-party",
+  "version": "0.1.0",
+  "description": "Takes a feature idea through clarification, planning, DAG task breakdown, and parallel execution via agent swarm.",
+  "author": {
+    "name": "droshima"
+  }
+}

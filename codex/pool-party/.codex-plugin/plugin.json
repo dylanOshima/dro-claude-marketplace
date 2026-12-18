@@ -1,0 +1,6 @@
+{
+  "description": "Takes a feature idea through clarification, planning, DAG task breakdown, and parallel execution via agent swarm.",
+  "name": "pool-party",
+  "skills": "./skills",
+  "version": "0.1.0"
+}

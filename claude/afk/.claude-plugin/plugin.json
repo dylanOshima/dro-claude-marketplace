@@ -1,0 +1,5 @@
+{
+  "name": "afk",
+  "version": "0.1.2",
+  "description": "Go AFK: Claude continues autonomously, records decisions, and auto-resumes via tmux after a usage-limit reset"
+}

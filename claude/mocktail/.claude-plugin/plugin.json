@@ -1,0 +1,9 @@
+{
+  "name": "mocktail",
+  "version": "0.1.0",
+  "description": "Turn a brand into a product design — sitemap, real-component mockups on the LAN-UI studio, interaction states, and per-page polish",
+  "author": {
+    "name": "droshima"
+  },
+  "keywords": ["mockups", "sitemap", "interaction-design", "prototyping", "lan-ui", "storybook"]
+}

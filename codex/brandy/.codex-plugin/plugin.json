@@ -1,0 +1,6 @@
+{
+  "description": "Interactive brand creation and design system generation for web and mobile apps",
+  "name": "brandy",
+  "skills": "./skills",
+  "version": "0.1.0"
+}

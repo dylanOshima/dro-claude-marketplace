@@ -1,0 +1,20 @@
+{
+  "name": "mvp",
+  "description": "mvp — fast-flow fork of superpowers with pool-party as the implementation engine: brainstorm → task JSONL → parallel subagent delivery",
+  "version": "6.7.0",
+  "author": {
+    "name": "Jesse Vincent",
+    "email": "jesse@fsck.com"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ]
+}

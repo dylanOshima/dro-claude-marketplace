@@ -1,0 +1,6 @@
+{
+  "description": "Create beautiful, self-contained HTML visualizations from any content or idea. Use for slide decks, dashboards, infographics, flowcharts, timelines, cheat sheets, posters, and more.",
+  "name": "visualize",
+  "skills": "./skills",
+  "version": "0.4.0"
+}

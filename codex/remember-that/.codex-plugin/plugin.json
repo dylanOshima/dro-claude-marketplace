@@ -1,0 +1,6 @@
+{
+  "description": "Reflect on sessions and persist learnings to the right documentation",
+  "name": "remember-that",
+  "skills": "./skills",
+  "version": "0.2.0"
+}

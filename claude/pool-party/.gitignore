@@ -1,0 +1,5 @@
+# Pool Party artifacts (user-specific, not for version control)
+.pool-party/
+
+# Claude local settings
+.claude/*.local.md

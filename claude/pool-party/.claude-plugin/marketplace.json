@@ -1,0 +1,17 @@
+{
+  "name": "pool-party",
+  "description": "Takes a feature idea through clarification, planning, DAG task breakdown, and parallel execution via agent swarm.",
+  "owner": {
+    "name": "dylanOshima"
+  },
+  "plugins": [
+    {
+      "name": "pool-party",
+      "description": "Takes a feature idea through clarification, planning, DAG task breakdown, and parallel execution via agent swarm.",
+      "source": "./",
+      "author": {
+        "name": "dylanOshima"
+      }
+    }
+  ]
+}

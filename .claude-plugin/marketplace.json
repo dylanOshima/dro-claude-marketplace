@@ -1,0 +1,90 @@
+{
+  "description": "A curated marketplace of Claude Code skills and plugins.",
+  "name": "dylanoshimas-skills",
+  "owner": {
+    "name": "droshima"
+  },
+  "plugins": [
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Takes a feature idea through clarification, planning, DAG task breakdown, and parallel execution via agent swarm.",
+      "name": "pool-party",
+      "source": "./claude/pool-party",
+      "version": "0.1.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Reflect on sessions and persist learnings to the right documentation",
+      "name": "remember-that",
+      "source": "./claude/remember-that",
+      "version": "0.2.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Interactive brand creation and design system generation for web and mobile apps",
+      "name": "brandy",
+      "source": "./claude/brandy",
+      "version": "0.1.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Turn a brand into a product design — sitemap, real-component mockups on the LAN-UI studio, interaction states, and per-page polish",
+      "name": "mocktail",
+      "source": "./claude/mocktail",
+      "version": "0.1.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Prompt engineering workbench - generate, evaluate, and iterate on prompts against validation datasets",
+      "name": "promptly",
+      "source": "./claude/promptly",
+      "version": "0.2.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Schedule and manage cron jobs and one-off tasks using natural language",
+      "name": "chronos",
+      "source": "./claude/chronos",
+      "version": "0.1.0"
+    },
+    {
+      "author": {
+        "name": "careerhackeralex"
+      },
+      "description": "Create beautiful, self-contained HTML visualizations from any content or idea. Use for slide decks, dashboards, infographics, flowcharts, timelines, cheat sheets, posters, and more.",
+      "name": "visualize",
+      "source": "./claude/visualize",
+      "version": "0.4.0"
+    },
+    {
+      "author": {
+        "name": "Jesse Vincent"
+      },
+      "description": "mvp — fast-flow fork of superpowers with pool-party as the implementation engine: brainstorm → task JSONL → parallel subagent delivery",
+      "name": "mvp",
+      "source": "./claude/mvp",
+      "version": "6.7.0"
+    },
+    {
+      "author": {
+        "name": "droshima"
+      },
+      "description": "Go AFK: Claude continues autonomously, records decisions, and auto-resumes via tmux after a usage-limit reset",
+      "name": "afk",
+      "source": "./claude/afk",
+      "version": "0.1.2"
+    }
+  ]
+}

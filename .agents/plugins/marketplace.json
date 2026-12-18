@@ -1,0 +1,47 @@
+{
+  "name": "dylanoshimas-skills",
+  "plugins": [
+    {
+      "name": "pool-party",
+      "source": {
+        "path": "./codex/pool-party",
+        "source": "local"
+      }
+    },
+    {
+      "name": "remember-that",
+      "source": {
+        "path": "./codex/remember-that",
+        "source": "local"
+      }
+    },
+    {
+      "name": "brandy",
+      "source": {
+        "path": "./codex/brandy",
+        "source": "local"
+      }
+    },
+    {
+      "name": "promptly",
+      "source": {
+        "path": "./codex/promptly",
+        "source": "local"
+      }
+    },
+    {
+      "name": "visualize",
+      "source": {
+        "path": "./codex/visualize",
+        "source": "local"
+      }
+    },
+    {
+      "name": "mvp",
+      "source": {
+        "path": "./codex/mvp",
+        "source": "local"
+      }
+    }
+  ]
+}
