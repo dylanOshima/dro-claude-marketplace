@@ -1,0 +1,46 @@
+name: Skillz builds
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - uses: dylanOshima/skillz@45a92dc515c62ac26dea531cae95b07e7fa60dd7
+        with:
+          mode: build
+          output: .skillz/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skillz-build
+          path: .skillz/build
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    concurrency:
+      group: skillz-publish
+      cancel-in-progress: true
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+      - uses: dylanOshima/skillz@45a92dc515c62ac26dea531cae95b07e7fa60dd7
+        with:
+          mode: publish

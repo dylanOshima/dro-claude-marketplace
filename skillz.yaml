@@ -1,0 +1,17 @@
+version: 1
+source: claude
+targets: [claude, codex]
+marketplace:
+  name: dylanoshimas-skills
+  catalog: .claude-plugin/marketplace.json
+  plugins:
+    afk:
+      exclude_targets: [codex]
+      reason: "resumes the Claude CLI after usage-limit reset"
+    chronos:
+      exclude_targets: [codex]
+      reason: "schedules claude -p and uses CronCreate"
+publish:
+  branch: skillz-build
+policy:
+  unsupported: error
