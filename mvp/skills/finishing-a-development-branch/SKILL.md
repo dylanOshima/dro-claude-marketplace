@@ -1,13 +1,24 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
+description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - and whenever your human partner says to merge, wrap up, or clean up a branch. Merging or wrapping up always ends with the branch, its worktree and the session's temp files deleted.
 ---
 
 # Finishing a Development Branch
 
 ## Overview
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up → Delete temp files.
+
+**"Merge", "wrap up" and "clean up" are instructions, not menu prompts.** When your human partner
+says one of them:
+
+- **"Merge <branch>" / "merge this"**: that is Option 1 (or merge-and-push if they also say push).
+  Skip the menu. A finished merge always includes Step 6 (worktree), the branch deletion, and
+  Step 7 (temp files). Merging and then leaving the branch, worktree or scratch files behind is
+  an unfinished merge.
+- **"Wrap up" / "clean up"**: for a branch that is already merged into its base, go straight to
+  Steps 6-7 and delete the branch. For a branch with unmerged commits, show the commits and ask
+  whether to merge first. Wrap-up never discards unmerged work on its own.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
@@ -109,12 +120,17 @@ If tests fail on the merged result: stop, leave the worktree and branch in
 place, and investigate — nothing has been pushed, so the merge is local
 and recoverable.
 
-Once the merged result is green: clean up the worktree (Step 6), then
-delete the branch:
+Once the merged result is green (and pushed, if that was asked): clean up the
+worktree (Step 6), delete the branch, then delete temp files (Step 7):
 
 ```bash
 git branch -d <feature-branch>
+# If the branch was ever pushed, delete the remote copy too, now that it is merged:
+git ls-remote --exit-code --heads origin <feature-branch> && git push origin --delete <feature-branch>
 ```
+
+`-d` (not `-D`) refuses to delete a branch that is not fully merged: if it refuses,
+stop and show your human partner rather than forcing it.
 
 ### Option 2: Push and Create PR
 
@@ -180,7 +196,13 @@ git worktree remove "$WORKTREE_PATH"
 git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the
+**First remove artifacts you created in the worktree yourself** and that can be recreated:
+dependency symlinks (e.g. `node_modules` linked to the main checkout), build or tool caches
+(`.wrangler/`, a `-derivedDataPath` inside the worktree, `.next/`), and generated scratch files you
+wrote there. Check each with `git -C "$WORKTREE_PATH" status --porcelain --ignored` and delete only
+what you know you made. Symlinks: `rm` the link, never `rm -r` through it (that deletes the target).
+
+**If removal is refused** (`contains modified or untracked files`) after that: the
 worktree holds files that exist nowhere else — uncommitted plans, notes,
 or scratch work. Never `--force` on your own initiative. Show your human
 partner what is at stake and ask:
@@ -206,13 +228,33 @@ Carry out the choice, then remove the worktree.
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.
 
+## Step 7: Delete Temp Files
+
+**Runs after every merge, wrap-up and clean-up** (Option 1, an already-merged wrap-up, and
+confirmed discards). Delete what this session created outside the repo:
+
+- Files in the session scratchpad: scripts, rendered previews, extracted archives, build
+  archives (`.xcarchive`, export folders), test DerivedData, logs.
+- One-off secret files handed over for a single task (for example a `request_secret` file).
+  Delete them; never copy their contents anywhere first.
+- Temp files you wrote under `/tmp` or the system temp dir for this work.
+
+Keep:
+- Anything your human partner asked to keep.
+- Anything that is the durable record of the work: notes, the vault, committed files, and assets
+  copied into the repo or the notes.
+- Anything another session or tool owns. If you didn't create it, leave it.
+
+Then report one line per category: what was deleted, and anything kept and why.
+
 ## Quick Reference
 
 | Option | Merge | Push | Keep Worktree | Cleanup Branch |
 |--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
+| 1. Merge locally (also "merge" / "wrap up") | yes | if asked | - | yes, local + remote, then temp files |
 | 2. Create PR | - | yes | yes | - |
 | 3. Keep as-is | - | - | yes | - |
+| Already merged + "wrap up" / "clean up" | - | - | - | yes, local + remote, then temp files |
 | Discard (explicit request only) | - | - | - | yes (force) |
 
 ## Common Rationalizations
@@ -220,7 +262,10 @@ place. If your platform provides a workspace-exit tool, use it.
 | Excuse | Reality |
 |--------|---------|
 | "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. A green run only proves the tree it ran on. |
-| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait. |
+| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait, unless they already said "merge". |
+| "Merged and pushed, so I'm done" | A merge ends with the branch (local and remote), the worktree and the temp files deleted. Report what you removed. |
+| "I'll leave the scratch files in case they're useful" | If it matters, it belongs in the repo or the notes. Delete the rest at wrap-up. |
+| "Wrap-up means delete the branch even with unmerged commits" | Wrap-up never discards unmerged work. Show the commits and ask whether to merge first. |
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
 | "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
 | "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |

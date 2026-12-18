@@ -78,7 +78,7 @@ idea → brainstorming (spec, docs/mvp/specs/)
 - **subagent-driven-development** — sequential task-burner: fresh implementer subagent per task from tasks.jsonl (or a plan doc), internal spec+quality task review, final full-suite verification. Use when tasks are coupled; the swarm wins on independent DAGs.
 - **writing-plans** *(opt-in)* — document-style implementation plans for deep design work.
 - **using-git-worktrees** — isolated workspace + clean test baseline.
-- **finishing-a-development-branch** — merge / PR / keep / discard + worktree cleanup.
+- **finishing-a-development-branch** — merge / PR / keep / discard; "merge", "wrap up" or "clean up" also deletes the branch (local + remote), the worktree and session temp files.
 - **dispatching-parallel-agents** — general pattern for independent parallel work.
 
 ### Quality gates
