@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: git submodule update --init -- pool-party
+      - run: "git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init -- pool-party"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-      - uses: dylanOshima/skillz@0f104de737d4beffc09f336f8a7a4249413009e9
+      - uses: dylanOshima/skillz@e28be9fefece1eb0e35d3463c25c790cbae1a1e9
         with:
           mode: build
           output: .skillz/build
@@ -35,10 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: git submodule update --init -- pool-party
+      - run: "git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init -- pool-party"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-      - uses: dylanOshima/skillz@0f104de737d4beffc09f336f8a7a4249413009e9
+      - uses: dylanOshima/skillz@e28be9fefece1eb0e35d3463c25c790cbae1a1e9
         with:
           mode: publish
