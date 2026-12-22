@@ -1,18 +1,13 @@
-## Subagent dispatch requires multi-agent support
+## Subagents
 
-Add to your Codex config (`~/.codex/config.toml`):
+Codex has multi-agent tools built in. Which ones you get depends on the
+model preset (current presets run V2; older ones V1), so trust your actual
+tool list over this page. If you have none, check `codex features list`.
 
-```toml
-[features]
-multi_agent = true
-```
-
-This enables the multi-agent tools that skills like
-`dispatching-parallel-agents` and `subagent-driven-development` use.
-Which tools you get depends on the multi-agent version your model
-preset selects (current presets run V2; older ones run V1). Trust your
-actual tool list over any table — including this one — when they
-disagree.
+The mvp agents install as `mvp-orchestrator`, `mvp-task-executor` and
+`mvp-merge-resolver`. `spawn_agent` does not create worktrees; the
+orchestrator does that with `scripts/task-worktree.sh`. If nested spawning is
+unavailable, act as the orchestrator yourself, as `executing-tasks` explains.
 
 - **Spawning:** give children a clean context with
   `spawn_agent {fork_turns: "none"}`; the default `"all"` copies your
@@ -92,8 +87,7 @@ BRANCH=$(git branch --show-current)
 - `GIT_DIR != GIT_COMMON` → already in a linked worktree (skip creation)
 - `BRANCH` empty → detached HEAD (cannot branch/push/PR from sandbox)
 
-See `using-git-worktrees` Step 0 and `finishing-a-development-branch`
-Step 1 for how each skill uses these signals.
+`using-git-worktrees` and `finishing-a-development-branch` use these signals.
 
 ## Codex App Finishing
 

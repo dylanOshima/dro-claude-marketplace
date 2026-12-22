@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: Use when a feature's tasks are tightly coupled and must run in order, or to execute a document-style plan. For mostly independent tasks use executing-tasks.
 ---
 
 # Subagent-Driven Development

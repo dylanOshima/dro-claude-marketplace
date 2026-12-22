@@ -5,7 +5,9 @@
 #
 # Usage: merge-worktree.sh <worktree_path> <branch_name> <integration_path>
 #
-#   worktree_path     the task executor's worktree (removed on success)
+#   worktree_path     the task executor's worktree (removed on success), or "-"
+#                     to leave the worktree and branch alone because the
+#                     harness owns them (e.g. a T3 Code delegate)
 #   branch_name       the executor's branch to merge
 #   integration_path  the worktree holding the FEATURE branch to merge into.
 #                     Required and explicit: this script must never rely on the
@@ -72,8 +74,10 @@ MERGE_OUTPUT=$(git -C "$INTEGRATION_PATH" merge --no-ff "$BRANCH_NAME" \
 MERGE_EXIT=$?
 
 if [ $MERGE_EXIT -eq 0 ]; then
-    git -C "$INTEGRATION_PATH" worktree remove --force "$WORKTREE_PATH" 2>/dev/null || true
-    git -C "$INTEGRATION_PATH" branch -d "$BRANCH_NAME" 2>/dev/null || true
+    if [ "$WORKTREE_PATH" != "-" ]; then
+        git -C "$INTEGRATION_PATH" worktree remove --force "$WORKTREE_PATH" 2>/dev/null || true
+        git -C "$INTEGRATION_PATH" branch -d "$BRANCH_NAME" 2>/dev/null || true
+    fi
     echo "MERGED:$BRANCH_NAME INTO:$INTO_BRANCH@$INTEGRATION_PATH"
     exit 0
 fi

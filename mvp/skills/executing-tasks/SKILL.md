@@ -1,69 +1,55 @@
 ---
 name: executing-tasks
-description: Use when a feature's tasks exist in docs/mvp/tasks.jsonl and are ready to deliver, or when resuming a partially delivered feature - launches the orchestrator to drive parallel subagent execution of the task DAG
+description: Use when a feature has tasks in tasks.jsonl to deliver, or to resume a partly delivered feature. Runs a swarm of subagents over the task DAG, with visual tasks going to the visual executor.
 ---
 
 # Executing Tasks
 
-Deliver a feature by driving its task DAG in the configured task file (`<artifacts_dir>/tasks.jsonl`, default `docs/mvp/tasks.jsonl` — resolve via mvp:configuring-mvp) to completion with parallel subagents. This is mvp's implementation engine (adopted from pool-party), replacing document-plan execution as the default flow.
+Deliver a feature's tasks with parallel subagents while this conversation stays small. An orchestrator subagent runs the swarm; you keep the user's intent, the visual tasks that need another provider, and the final check.
 
-**Announce at start:** "I'm using the executing-tasks skill to deliver the feature's tasks."
+Paths below: `<tasks>` is the absolute path to `tasks.jsonl`, `<integration>` is the absolute path to the feature's worktree.
 
-## Step 1: Git Repository Check
+## 1. Preflight
 
-```
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/check-git.sh
-```
+- `bash ${CLAUDE_PLUGIN_ROOT}/scripts/check-git.sh` succeeds.
+- You are on the feature's branch in its own worktree, not the default branch, and the tree is clean. If not, use `mvp:using-git-worktrees`.
+- `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/tasks.py check <tasks> <feature>` passes.
 
-Exit 0 → continue. Exit 1 → ask your human partner: "Task execution needs a git repository to manage parallel worktrees. Initialize one here with `git init`? [yes / no]". On no, stop.
+Tell the user in one line what is starting. Do not ask again if they already approved the design.
 
-## Step 2: Ensure an Isolated Feature Branch
+## 2. Pick the visual executor
 
-The worktree normally already exists — task-breakdown created it before appending tasks, and this feature's tasks.jsonl lines live on its branch. Verify you are in it (`mvp:using-git-worktrees`; create one now only if resuming a feature without it) with a clean test baseline — the orchestrator merges each task's worktree branch back into the branch it was launched from, so never run from `main` directly.
+Tasks with `kind: "visual"` go to the visual executor when both are true: the session is running on Claude, and T3 Code's `delegate_task` tool is available (load it if it is deferred). The default is provider `codex`, model `gpt-6.3-astra`, effort `medium`; `visual_executor` in `.claude/mvp.local.md` changes it, and `inherit` turns it off.
 
-## Step 3: Scope the Run
+Otherwise there is no separate lane: the orchestrator handles every task. On Codex, visual tasks simply run on the session's model. If a chosen provider is unavailable, tell the user before falling back.
 
-Identify the feature (kebab-case slug matching the tasks' `feature` field — from the just-completed breakdown, or ask if ambiguous). Then count that feature's tasks by status and present:
+## 3. Run waves until nothing is open
 
-```
-──────────────────────────────────────────
-  Feature   : <feature>
-  Tasks     : <N> total — <open> open, <in_progress> in progress, <closed> closed, <blocked> blocked
-  Ready now : <M> tasks with no unmet dependencies
-  Max agents: 5
-──────────────────────────────────────────
+Each wave:
 
-Ready to execute — proceed? [yes / show-dag / no]
-```
+1. **Start the visual tasks that are ready.** `tasks.py ready <tasks> <feature> --visual`; one `delegate_task` each, all in the same message, following `references/visual-delegate.md`.
+2. **Run the orchestrator** if `tasks.py ready <tasks> <feature> --no-visual` prints anything. Spawn the orchestrator agent (`subagent_type: "mvp:orchestrator"`) with:
+   - integration worktree path, task file path and feature name
+   - the lane: `non-visual only` when you are running a visual lane, otherwise `all tasks`
+   - the model map from `.claude/mvp.local.md`, if there is one
+3. **Then merge the visual results** and close those tasks.
+4. Check `tasks.py status <tasks> <feature>` and start the next wave.
 
-- **show-dag** → `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/display-dag.py <artifacts_dir>/tasks.jsonl`, then ask again
-- **no** → stop; the run can be resumed any time by re-invoking this skill
-- **yes** → Step 4
+Only one agent writes to `<integration>` at a time. While the orchestrator runs, leave visual results waiting; do not merge, edit or commit there.
 
-If every task for the feature is already `closed`, say so and skip to Step 5.
+If the harness cannot nest subagents, act as the orchestrator yourself: read `${CLAUDE_PLUGIN_ROOT}/agents/orchestrator.md` and follow it, spawning the executors directly.
 
-## Step 4: Launch the Orchestrator
+## 4. Handle what comes back
 
-Spawn the `mvp:orchestrator` agent with:
-- Integration worktree path: the **absolute path** of the worktree you are in (`git rev-parse --show-toplevel`). The orchestrator passes this to every merge so task branches land on this feature's branch and never on the caller's default cwd
-- Task file path: the resolved `<artifacts_dir>/tasks.jsonl` as an **absolute path** (agents never read the config themselves)
-- Feature name: `<feature>`
-- Model map: from the `models` key in `.claude/mvp.local.md` if present, else the defaults `low: haiku, medium: sonnet, high: inherit` — the orchestrator picks each executor's model from its task's `complexity` and escalates one tier on retry
-- Directive: "Begin execution immediately. Assign all initially-ready tasks in parallel. Maximize throughput."
+The orchestrator returns a short report. For a blocked task, decide from the spec and the code if you can, record the decision in the task's `resources` or the spec, reopen it, and run another wave. Ask the user only about things the agreed design does not settle.
 
-The orchestrator spawns one `mvp:task-executor` per task in an isolated worktree (executors follow `mvp:test-driven-development` and `mvp:verification-before-completion`), merges completed branches (conflicts go to `mvp:merge-resolver`), appends newly discovered tasks to tasks.jsonl under this feature, and surfaces stuck agents.
+Do not reread merged work task by task. Look closer where a report is vague, surprising, or touches something risky.
 
-While it runs, relay its one-line status updates. Do not second-guess merged work — task completion criteria were verified by the executors.
+## 5. Finish
 
-## Step 5: Finish the Branch
+1. Run the whole test suite on the merged branch with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-test.sh`. Give failures to a subagent to fix.
+2. If the feature has UI, use it once end to end in a browser. Separately built pieces tend to fail where they meet.
+3. Tell the user what was delivered, what you checked, and what you did not.
+4. Continue with `mvp:finishing-a-development-branch`.
 
-When the orchestrator reports all of the feature's tasks `closed`:
-
-1. Confirm the merges landed where they should: `git log --oneline -n <task count>` in this worktree should show the task merge commits on **this feature's branch**, and the default branch should be untouched. A merge that ran from the wrong directory shows up here.
-2. Run the full test suite on the merged result — a green run here is the real completion signal (`mvp:verification-before-completion`). Report only counts you read from this run's output, and name the command that produced them; never quote figures from an earlier run or from expectation.
-3. **REQUIRED SUB-SKILL:** invoke `mvp:finishing-a-development-branch` to integrate the feature (merge / PR / keep / discard) and clean up.
-4. If the feature shipped or changed web UI, you may **suggest** (one sentence, never run unprompted): "This added new UI — want a bug bash (`mvp:bug-bash`) before moving on?"
-
-## Resuming
-
-The configured `<artifacts_dir>/tasks.jsonl` is the durable state. To resume an interrupted feature, re-invoke this skill with the feature name — the orchestrator picks up every non-`closed` task. Reset any stale `in_progress` tasks (from a crashed run) back to `open` before launching.
+To resume later, run this skill again: open tasks are the state. Reopen any task left `in_progress` or `blocked` once its cause is gone.
