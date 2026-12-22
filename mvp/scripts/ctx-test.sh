@@ -3,7 +3,7 @@
 # Run the project's tests and print only what changes a decision.
 #
 # Usage:
-#   scripts/ctx-test.sh [--max N] [-- TEST_ARGS...]
+#   scripts/ctx-test.sh [-C DIR] [--max N] [-- TEST_ARGS...]
 #
 # Detects the runner (npm/pnpm/yarn, pytest, cargo, go), prints one PASS/FAIL
 # summary line, and on failure the failing names plus a capped tail of output.
@@ -22,6 +22,10 @@ while [[ $# -gt 0 ]]; do
     --max)
       shift
       max_lines="$1"
+      ;;
+    -C)
+      shift
+      cd "$1"
       ;;
     -h | --help)
       usage

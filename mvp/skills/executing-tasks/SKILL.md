@@ -23,7 +23,7 @@ Tasks with `kind: "visual"` go to the visual executor when both are true: the se
 
 Otherwise there is no separate lane: the orchestrator handles every task. On Codex, visual tasks simply run on the session's model. If a chosen provider is unavailable, tell the user before falling back.
 
-## 3. Run waves until nothing is open
+## 3. Run waves until nothing is ready or running
 
 Each wave:
 
@@ -32,12 +32,12 @@ Each wave:
    - integration worktree path, task file path and feature name
    - the lane: `non-visual only` when you are running a visual lane, otherwise `all tasks`
    - the model map from `.claude/mvp.local.md`, if there is one
-3. **Then merge the visual results** and close those tasks.
+3. **Then merge the visual results** as `references/visual-delegate.md` describes, setting each task `closed` or `blocked`.
 4. Check `tasks.py status <tasks> <feature>` and start the next wave.
 
 Only one agent writes to `<integration>` at a time. While the orchestrator runs, leave visual results waiting; do not merge, edit or commit there.
 
-If the harness cannot nest subagents, act as the orchestrator yourself: read `${CLAUDE_PLUGIN_ROOT}/agents/orchestrator.md` and follow it, spawning the executors directly.
+If the orchestrator reports `CANNOT_SPAWN`, act as the orchestrator yourself and spawn the executors directly. Its instructions are in `${CLAUDE_PLUGIN_ROOT}/agents/`: `orchestrator.md`, or `mvp-orchestrator.toml` in the Codex build.
 
 ## 4. Handle what comes back
 
@@ -47,7 +47,7 @@ Do not reread merged work task by task. Look closer where a report is vague, sur
 
 ## 5. Finish
 
-1. Run the whole test suite on the merged branch with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-test.sh`. Give failures to a subagent to fix.
+1. Run the whole test suite on the merged branch with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-test.sh -C <integration>`. Give failures to a subagent to fix.
 2. If the feature has UI, use it once end to end in a browser. Separately built pieces tend to fail where they meet.
 3. Tell the user what was delivered, what you checked, and what you did not.
 4. Continue with `mvp:finishing-a-development-branch`.

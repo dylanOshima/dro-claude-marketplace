@@ -18,7 +18,7 @@
 #
 # Exit codes:
 #   0  - merge succeeded (prints "MERGED:<branch> INTO:<branch>@<path>")
-#   1  - usage error, dirty tree, or unexpected failure
+#   1  - usage error, dirty tree (either side), nothing to merge, or unexpected failure
 #   2  - merge conflict (conflicted files listed on stderr as CONFLICT:<file>,<file>)
 
 set -uo pipefail
@@ -65,6 +65,19 @@ fi
 # A dirty integration tree makes a merge failure ambiguous and can lose work.
 if [ -n "$(git -C "$INTEGRATION_PATH" status --porcelain 2>/dev/null)" ]; then
     echo "Error: integration worktree '$INTEGRATION_PATH' (branch $INTO_BRANCH) has uncommitted changes; commit or stash before merging." >&2
+    exit 1
+fi
+
+# Refuse to "merge" work that was never committed: removing the worktree below
+# would destroy it, and the caller would close a task that has no code.
+if [ "$WORKTREE_PATH" != "-" ] && [ -d "$WORKTREE_PATH" ] \
+    && [ -n "$(git -C "$WORKTREE_PATH" status --porcelain 2>/dev/null)" ]; then
+    echo "Error: task worktree '$WORKTREE_PATH' has uncommitted files; commit or remove them first:" >&2
+    git -C "$WORKTREE_PATH" status --porcelain >&2
+    exit 1
+fi
+if git -C "$INTEGRATION_PATH" merge-base --is-ancestor "$BRANCH_NAME" HEAD; then
+    echo "Error: '$BRANCH_NAME' has no commits that $INTO_BRANCH does not already have; nothing to merge." >&2
     exit 1
 fi
 

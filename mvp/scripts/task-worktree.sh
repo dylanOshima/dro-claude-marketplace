@@ -8,7 +8,8 @@
 # from the session's checkout instead, and not every harness has it.
 #
 # Prints WORKTREE_PATH and BRANCH_NAME. A retry of the same task gets the same
-# worktree back, with the previous attempt's work intact.
+# worktree back, with the previous attempt's work intact, and BEHIND says how
+# many feature-branch commits it still has to merge in.
 set -euo pipefail
 
 if [ $# -ne 3 ]; then
@@ -48,3 +49,7 @@ fi
 
 echo "WORKTREE_PATH: $WORKTREE"
 echo "BRANCH_NAME: $BRANCH"
+BEHIND="$(git -C "$WORKTREE" rev-list --count "HEAD..$(git -C "$INTEGRATION" rev-parse HEAD)")"
+if [ "$BEHIND" -gt 0 ]; then
+    echo "BEHIND: $BEHIND (merge $(git -C "$INTEGRATION" rev-parse HEAD) before continuing)"
+fi

@@ -8,7 +8,7 @@ For visual tasks sent to another provider with T3 Code's `delegate_task`.
 - `isolation: "worktree"`, `role: "implementation"`, `mode: "async"`.
 - `title`: the task ID and a few words.
 
-T3 creates the checkout from the thread's own commit, which may be behind the feature branch. The brief therefore starts by moving to the right commit. Commit everything on the feature branch before delegating: uncommitted files do not travel.
+T3 creates the checkout from the thread's own commit, which may be behind the feature branch. The brief therefore starts by branching from the right commit. Commit everything on the feature branch before delegating: uncommitted files do not travel.
 
 ## Brief
 
@@ -17,8 +17,7 @@ The child sees only this text. Fill it in; leave out anything that does not appl
 ```text
 Deliver one task in your own checkout. Work on it directly: no brainstorming, new worktree, or subagents.
 
-First run: git merge --ff-only <commit SHA of the feature branch>
-If that fails, stop and report it.
+First run: git switch -c mvp-visual/<feature>/<id>-<attempt> <commit SHA of the feature branch>
 
 Task <id>: <goal>
 Done when: <success_criteria>
@@ -29,7 +28,7 @@ Constraints: <files other tasks are editing, APIs that must not change>
 The visual decisions inside that are yours. Make it considered, not a template.
 
 Look at the result in a browser at the sizes, themes and states above, and fix what looks wrong.
-Commit your work to the current branch (create one if HEAD is detached). Do not push, and do not edit tasks.jsonl.
+Commit all your work to that branch. Do not push, and do not edit tasks.jsonl.
 
 Finish with exactly:
 STATUS: completed | stuck
@@ -47,4 +46,7 @@ NOTES: <only what the parent must act on>
 2. If it needs changes, start a new `delegate_task` with the findings and its branch as the starting commit. Fix small things yourself after the merge.
 3. Merge with `-` as the worktree, because T3 owns that checkout:
    `bash ${CLAUDE_PLUGIN_ROOT}/scripts/merge-worktree.sh - <branch> <integration>`
-4. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/tasks.py set <tasks> <id> closed --commit`, and `tasks.py add` any `NEW_TASKS` worth doing.
+   On exit 2 (conflict), spawn the merge resolver (`subagent_type: "mvp:merge-resolver"`) with the integration path, branch, files and both goals, and wait for `RESOLVED`. If it aborts instead, settle the conflict yourself or treat the task as stuck.
+4. Only once the work is merged: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/tasks.py set <tasks> <id> closed --commit`, and `tasks.py add` any `NEW_TASKS` worth doing.
+
+If it comes back `stuck`, or the child fails: answer what you can and delegate it once more, starting from its branch if that holds useful work. If that fails too, set the task `blocked --commit` so the next wave does not pick it up again, and tell the user why.

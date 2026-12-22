@@ -21,19 +21,19 @@ You are the only writer of the task file and the integration worktree during a r
 
 ## Loop
 
-Start with `tasks.py check`; if it fails, report that and stop. Then repeat until nothing is running and nothing is ready:
+If you have no tool for spawning agents, reply `CANNOT_SPAWN` and stop. Otherwise start with `tasks.py check`; if it fails, report that and stop. Then repeat until nothing is running and nothing is ready:
 
 1. **Start ready tasks**, up to 5 running at once. Prefer tasks that others wait on. For each one:
-   - `bash ${CLAUDE_PLUGIN_ROOT}/scripts/task-worktree.sh <integration> <feature> <id>` creates its worktree from the current feature branch and prints `WORKTREE_PATH` and `BRANCH_NAME`. Use this rather than the harness's own isolation, which may branch from the wrong commit.
-   - Spawn a task executor (`subagent_type: "mvp:task-executor"`) with the task JSON, worktree path, branch name and, if useful, a line on what neighbouring tasks are editing. Its own instructions cover the rest.
+   - `bash ${CLAUDE_PLUGIN_ROOT}/scripts/task-worktree.sh <integration> <feature> <id>` creates its worktree from the current feature branch and prints `WORKTREE_PATH` and `BRANCH_NAME`, plus `BEHIND` on a retry. Use this rather than the harness's own isolation, which may branch from the wrong commit.
+   - Spawn a task executor (`subagent_type: "mvp:task-executor"`) with the task JSON, worktree path, branch name, any `BEHIND` line and, if useful, a line on what neighbouring tasks are editing. Its own instructions cover the rest.
    - Start them together, and in the background if the harness allows it, so that one slow task does not hold up the others.
 2. **Merge each result as it arrives.**
-   - `bash ${CLAUDE_PLUGIN_ROOT}/scripts/merge-worktree.sh <worktree> <branch> <integration>`. Exit 0: merged. Exit 2: conflict. Exit 1: read the error and fix its cause.
-   - On a conflict, spawn the merge resolver (`subagent_type: "mvp:merge-resolver"`) with the integration path, branch, files and both goals.
-   - Then set the task `closed`, and add any follow-up tasks that the feature really needs.
+   - `bash ${CLAUDE_PLUGIN_ROOT}/scripts/merge-worktree.sh <worktree> <branch> <integration>`. Exit 0: merged. Exit 2: conflict. Exit 1: read the error and fix its cause; if work was left uncommitted, have an executor finish and commit it.
+   - On a conflict, spawn the merge resolver (`subagent_type: "mvp:merge-resolver"`) with the integration path, task worktree, branch, files and both goals. If it aborts instead of replying `RESOLVED`, retry the task once so the executor can adapt to the merged code, then set it `blocked`.
+   - Set a task `closed` only once its work is merged. Then add any follow-up tasks that the feature really needs.
 3. **Handle trouble without stopping the rest.** If an executor is stuck, answer from the spec and code if you can and retry once on a stronger model; the worktree keeps its progress. If it needs a decision that the spec does not settle, or fails again, set it `blocked` and carry on with other tasks.
 
-Completed executors return to you on their own. Do not poll them.
+Do not end your turn while executors are running, and do not poll them. In Claude Code their results arrive on their own. On Codex, use `wait_agent` with a timeout of 5 to 10 minutes.
 
 ## Models
 

@@ -13,16 +13,24 @@ Usage:
   tasks.py show   <file> <id>                      one task
   tasks.py set    <file> <id> <status> [--commit]  change one task's status
   tasks.py add    <file> <feature> [--commit]      append tasks (JSON array on stdin)
+  tasks.py export <file> <feature>                 the feature as a Markdown plan, for
+                                                   subagent-driven-development
 
---commit commits only the task file, and does nothing when the file lives
-outside a git work tree. Exit codes: 0 ok, 1 error (message on stderr).
+--commit commits only the task file, and does nothing when git does not track
+its location (outside a work tree, or ignored). If the commit fails, the file
+is put back as it was. Writers take a lock, so parallel sessions are safe. Exit codes: 0 ok, 1 error (message on stderr).
 """
 
 import argparse
+import contextlib
+import fcntl
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 
 STATUSES = ("open", "in_progress", "closed", "blocked")
 
@@ -36,9 +44,11 @@ def load(path):
     """Return (raw lines, {id: (line index, task)})."""
     try:
         with open(path, encoding="utf-8") as f:
-            lines = f.read().splitlines()
+            lines = f.read().split("\n")  # not splitlines(): U+2028 is legal inside JSON
     except FileNotFoundError:
         die(f"file not found: {path}")
+    while lines and not lines[-1].strip():
+        lines.pop()
     tasks = {}
     for index, line in enumerate(lines):
         if not line.strip():
@@ -55,23 +65,57 @@ def load(path):
 
 
 def save(path, lines):
-    tmp = f"{path}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    write(path, "\n".join(lines) + "\n")
+
+
+def write(path, text):
+    path = os.path.realpath(path)
+    mode = os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o644
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tasks-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, mode)
     os.replace(tmp, path)
 
 
-def commit(path, message):
-    path = os.path.abspath(path)
+@contextlib.contextmanager
+def locked(path):
+    """Serialize writers. The lock lives in the temp dir to keep the repo clean."""
+    key = hashlib.sha256(os.path.realpath(path).encode()).hexdigest()[:16]
+    with open(os.path.join(tempfile.gettempdir(), f"mvp-tasks-{key}.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def commit(path, message, before):
+    """Commit the task file alone; on failure restore `before` and exit."""
+    path = os.path.realpath(path)
     git = ["git", "-C", os.path.dirname(path)]
     inside = subprocess.run(git + ["rev-parse", "--is-inside-work-tree"],
                             capture_output=True, text=True)
     if inside.returncode != 0:
         return
+    if subprocess.run(git + ["check-ignore", "-q", "--", path]).returncode == 0:
+        return
+    if not subprocess.run(git + ["status", "--porcelain", "--", path],
+                          capture_output=True, text=True).stdout.strip():
+        return
     for args in (["add", "--", path], ["commit", "-q", "-m", message, "--", path]):
         result = subprocess.run(git + args, capture_output=True, text=True)
         if result.returncode != 0:
-            die(f"git {args[0]} failed: {(result.stderr or result.stdout).strip()}")
+            subprocess.run(git + ["reset", "-q", "--", path], capture_output=True)
+            if before is None:
+                os.unlink(path)
+            else:
+                write(path, before)
+            die(f"nothing changed: git {args[0]} failed: {(result.stderr or result.stdout).strip()}")
+
+
+def read(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 def in_feature(tasks, feature):
@@ -158,14 +202,13 @@ def cmd_set(args):
     if args.id not in tasks:
         die(f"no task {args.id}")
     index, task = tasks[args.id]
-    if task.get("status") == args.status:
-        print(f"{args.id} already {args.status}")
-        return
-    task["status"] = args.status
-    lines[index] = json.dumps(task, ensure_ascii=False)
-    save(args.file, lines)
-    if args.commit:
-        commit(args.file, f"mvp: {args.id} {args.status}")
+    before = read(args.file)
+    if task.get("status") != args.status:
+        task["status"] = args.status
+        lines[index] = json.dumps(task, ensure_ascii=False)
+        save(args.file, lines)
+    if args.commit:  # also when unchanged: an earlier write may be uncommitted
+        commit(args.file, f"mvp: {args.id} {args.status}", before)
     print(f"{args.id} -> {args.status}")
 
 
@@ -176,12 +219,23 @@ def cmd_add(args):
         die(f"stdin is not JSON: {exc}")
     if not isinstance(new, list) or not new:
         die("expected a non-empty JSON array of tasks")
-    lines, tasks = load(args.file) if os.path.exists(args.file) else ([], {})
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.feature):
+        die("feature may only contain letters, digits, - and _")
+    before = read(args.file)
+    lines, tasks = load(args.file) if before is not None else ([], {})
     number = max((int(i[1:]) for i in tasks if i[1:].isdigit()), default=0)
     added = []
     for item in new:
         if not isinstance(item, dict) or not item.get("goal") or not item.get("success_criteria"):
             die("every task needs a goal and success_criteria")
+        for field in ("dependencies", "resources"):
+            value = item.setdefault(field, [])
+            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+                die(f"{field} must be a list of strings: {item['goal']}")
+        if item.get("complexity", "medium") not in ("low", "medium", "high"):
+            die(f"complexity must be low, medium or high: {item['goal']}")
+        if item.get("kind") not in (None, "", "visual"):
+            die(f'kind can only be "visual": {item["goal"]}')
         number += 1
         task = {"id": f"T{number:03d}", "feature": args.feature, "goal": item["goal"],
                 "success_criteria": item["success_criteria"], "status": "open",
@@ -199,8 +253,18 @@ def cmd_add(args):
     save(args.file, lines)
     ids = f"{added[0]['id']}-{added[-1]['id']}" if len(added) > 1 else added[0]["id"]
     if args.commit:
-        commit(args.file, f"mvp: add {ids} ({args.feature})")
+        commit(args.file, f"mvp: add {ids} ({args.feature})", before)
     print(f"added {ids}")
+
+
+def cmd_export(args):
+    _, tasks = load(args.file)
+    print(f"# {args.feature}\n")
+    for number, (task_id, task) in enumerate(in_feature(tasks, args.feature).items(), 1):
+        print(f"## Task {number}: {task_id} — {task.get('goal', '')}\n")
+        print(f"- Status: {task.get('status', 'open')}\n- Done when: {task.get('success_criteria', '')}")
+        print(f"- Depends on: {', '.join(task.get('dependencies', [])) or 'nothing'}")
+        print(f"- Read first: {', '.join(task.get('resources', [])) or 'nothing listed'}\n")
 
 
 def main():
@@ -208,7 +272,8 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func, extra in (("check", cmd_check, ["feature"]), ("status", cmd_status, ["feature"]),
                               ("ready", cmd_ready, ["feature"]), ("show", cmd_show, ["id"]),
-                              ("set", cmd_set, ["id", "status"]), ("add", cmd_add, ["feature"])):
+                              ("set", cmd_set, ["id", "status"]), ("add", cmd_add, ["feature"]),
+                              ("export", cmd_export, ["feature"])):
         p = sub.add_parser(name)
         p.set_defaults(func=func)
         p.add_argument("file")
@@ -221,7 +286,11 @@ def main():
             group.add_argument("--visual", action="store_true")
             group.add_argument("--no-visual", action="store_true")
     args = parser.parse_args()
-    args.func(args)
+    if args.command in ("set", "add"):
+        with locked(args.file):
+            args.func(args)
+    else:
+        args.func(args)
 
 
 if __name__ == "__main__":

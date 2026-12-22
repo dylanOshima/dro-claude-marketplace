@@ -46,4 +46,33 @@ ok "task branch merges into the feature and is cleaned up" '"$MERGE" "$P" "$B" "
 git worktree add -q "$TMP/hosted" -b hosted feat; echo h > "$TMP/hosted/h.txt"; git -C "$TMP/hosted" add .; git -C "$TMP/hosted" commit -qm h
 ok "merge with - keeps a harness-owned worktree and branch" '"$MERGE" - hosted "$INT" && [ -f "$INT/h.txt" ] && [ -d "$TMP/hosted" ] && git show-ref --quiet refs/heads/hosted'
 
+# --- failure paths ---
+echo base2 > "$INT/b.txt"; git -C "$INT" add .; git -C "$INT" commit -qm b2
+OUT="$("$WT" "$INT" demo T003)"; P="$(sed -n 's/^WORKTREE_PATH: //p' <<<"$OUT")"; B="$(sed -n 's/^BRANCH_NAME: //p' <<<"$OUT")"
+bad "merge refuses a branch with no new commits" '"$MERGE" "$P" "$B" "$INT"'
+echo lost > "$P/lost.txt"
+bad "merge refuses uncommitted executor work" '"$MERGE" "$P" "$B" "$INT"'
+ok "and leaves that work in place" '[ -f "$P/lost.txt" ]'
+echo more > "$INT/c.txt"; git -C "$INT" add .; git -C "$INT" commit -qm c
+ok "a retried worktree reports how far behind it is" '"$WT" "$INT" demo T003 | grep -q "^BEHIND: 1 "'
+
+HOOK="$(git -C "$INT" rev-parse --git-common-dir)/hooks/pre-commit"; mkdir -p "$(dirname "$HOOK")"
+printf '#!/bin/sh\nexit 1\n' > "$HOOK"; chmod +x "$HOOK"
+bad "a rejected commit fails" 'python3 "$TASKS" set "$F" T003 closed --commit'
+ok "and leaves the file and tree unchanged" '[ -z "$(git -C "$INT" status --porcelain)" ] && python3 "$TASKS" show "$F" T003 | grep -q open'
+rm "$HOOK"
+python3 "$TASKS" set "$F" T003 blocked >/dev/null
+ok "set --commit commits an earlier uncommitted write" 'python3 "$TASKS" set "$F" T003 blocked --commit && [ -z "$(git -C "$INT" status --porcelain)" ]'
+echo "/notes/" >> "$(git -C "$INT" rev-parse --git-common-dir)/info/exclude"
+ok "an ignored task file is written, not committed" 'echo "[{\"goal\":\"g\",\"success_criteria\":\"s\"}]" | python3 "$TASKS" add "$INT/notes/tasks.jsonl" x --commit'
+bad "a slug the worktree script rejects is refused" 'echo "[{\"goal\":\"g\",\"success_criteria\":\"s\"}]" | python3 "$TASKS" add "$TMP/s.jsonl" v2.0/auth'
+bad "null dependencies are refused" 'echo "[{\"goal\":\"g\",\"success_criteria\":\"s\",\"dependencies\":null}]" | python3 "$TASKS" add "$TMP/s.jsonl" x'
+ok "U+2028 in a goal survives" 'printf "[{\"goal\":\"a\\u2028b\",\"success_criteria\":\"s\"}]" | python3 "$TASKS" add "$TMP/u.jsonl" x && python3 "$TASKS" check "$TMP/u.jsonl" x'
+for _ in $(seq 12); do echo '[{"goal":"g","success_criteria":"s"}]' | python3 "$TASKS" add "$TMP/p.jsonl" x >/dev/null & done; wait
+ok "parallel adds lose nothing" '[ "$(wc -l < "$TMP/p.jsonl" | tr -d " ")" = 12 ] && python3 "$TASKS" check "$TMP/p.jsonl" x'
+mkdir -p "$INT/.mvp"; python3 "$TASKS" export "$F" demo > "$TMP/demo.md"
+ok "export feeds the sequential skill's task-brief" '(cd "$INT" && "$ROOT/skills/subagent-driven-development/scripts/task-brief" "$TMP/demo.md" 2 && grep -q T002 .mvp/sdd/demo/task-2-brief.md)'
+mkdir "$TMP/js"; echo '{"scripts":{"test":"echo 3 passed"}}' > "$TMP/js/package.json"
+ok "ctx-test.sh -C tests the named directory" '(cd / && "$ROOT/scripts/ctx-test.sh" -C "$TMP/js" | grep -q "^PASS")'
+
 [ "$FAILURES" -eq 0 ] && echo "All task-script tests passed" || { echo "$FAILURES failed"; exit 1; }

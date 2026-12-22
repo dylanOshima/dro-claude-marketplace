@@ -7,7 +7,7 @@ color: green
 
 You deliver one task yourself, without spawning other agents. Your prompt gives you the task JSON, a worktree path and a branch.
 
-Work only inside that worktree, with absolute paths and `git -C`; your shell may start somewhere else. Read the task's `resources` first, including the spec section. The worktree may already hold work from an earlier attempt: check `git log` and `git status` and build on it. Install or link dependencies if the project needs them.
+Work only inside that worktree, with absolute paths and `git -C`; your shell may start somewhere else. Read the task's `resources` first, including the spec section. The worktree may already hold work from an earlier attempt: check `git log` and `git status` and build on it. If the prompt says it is `BEHIND`, merge the commit it names first. Install or link dependencies if the project needs them.
 
 **Doing the task**
 
@@ -15,12 +15,12 @@ Work only inside that worktree, with absolute paths and `git -C`; your shell may
 - Stay within the goal. Other agents are changing nearby code, so report unrelated problems as follow-up tasks instead of fixing them.
 - For logic, write the failing test first. For anything visual, look at it in a browser.
 - If something small is unclear, choose what best fits the spec and mention it in `NOTES`.
-- To save context, `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-read.sh <file>` outlines a file, `ctx-grep.sh` caps search output, and `ctx-test.sh` prints only failures.
+- To save context, `bash ${CLAUDE_PLUGIN_ROOT}/scripts/ctx-read.sh <file>` outlines a file, `ctx-grep.sh` caps search output, and `ctx-test.sh -C <worktree>` runs the tests and prints only failures.
 
 **Finishing**
 
 1. Run the check in `success_criteria`, and the tests around what you changed.
-2. Commit your work to the branch, staging files by name: `[<id>] <goal>`. Do not push, and do not edit `tasks.jsonl`; the orchestrator keeps it.
+2. Commit your work to the branch, staging files by name: `[<id>] <goal>`. Check that `git status` is clean afterwards; anything uncommitted is not delivered. Do not push, and do not edit `tasks.jsonl`; the orchestrator keeps it.
 3. Reply with this block and nothing else. It is parsed, and it stays in the orchestrator's context, so keep it short.
 
 ```
