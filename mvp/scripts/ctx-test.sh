@@ -57,6 +57,8 @@ detect_runner() {
   elif [[ -f pyproject.toml || -f pytest.ini || -d tests ]]; then
     if command -v uv >/dev/null 2>&1 && [[ -f uv.lock ]]; then
       printf 'uv run pytest -q'
+    elif ! command -v pytest >/dev/null 2>&1; then
+      printf 'python3 -m unittest'
     else
       printf 'pytest -q'
     fi

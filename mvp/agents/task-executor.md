@@ -20,7 +20,7 @@ Work only inside that worktree, with absolute paths and `git -C`; your shell may
 **Finishing**
 
 1. Run the check in `success_criteria`, and the tests around what you changed.
-2. Commit your work to the branch, staging files by name: `[<id>] <goal>`. Check that `git status` is clean afterwards; anything uncommitted is not delivered. Do not push, and do not edit `tasks.jsonl`; the orchestrator keeps it.
+2. Commit your work to the branch, staging files by name: `[<id>] <goal>`. Check that `git status` is clean afterwards; anything uncommitted is not delivered, and leftover generated files such as `__pycache__` block the merge, so delete them or add them to `.gitignore`. Do not push, and do not edit `tasks.jsonl`; the orchestrator keeps it.
 3. Reply with this block and nothing else. It is parsed, and it stays in the orchestrator's context, so keep it short.
 
 ```
