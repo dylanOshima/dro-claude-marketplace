@@ -5,7 +5,7 @@
     "claude",
     "codex"
   ],
-  "source_commit": "3c64f558552235b7d1f0cfcb1611768745012d41",
+  "source_commit": "45e8da8c339e4e9886c99bf17bf2915d20fdcd5d",
   "action_ref": "",
   "per_target": [
     {
@@ -145,7 +145,7 @@
           "diagnostics": [
             "info: mvp: agents/merge-resolver.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
             "info: mvp: agents/orchestrator.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)",
-            "info: mvp: agents/task-executor.md: dropped Claude-only agent fields: model, tools, color (remedy: none needed; Codex agents do not support these fields)"
+            "info: mvp: agents/task-executor.md: dropped Claude-only agent fields: model, color (remedy: none needed; Codex agents do not support these fields)"
           ]
         }
       }

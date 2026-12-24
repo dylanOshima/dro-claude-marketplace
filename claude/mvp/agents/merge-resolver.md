@@ -1,25 +1,6 @@
 ---
 name: merge-resolver
-description: Use this agent when the MVP orchestrator encounters a git merge conflict after a task-executor worktree is merged. Attempts automatic semantic resolution by understanding the intent of both changes. Examples:
-
-<example>
-Context: Orchestrator's merge-worktree.sh exited with code 2 on task T004's branch.
-user: "Resolve merge conflict. Branch: mvp/T004. Conflicting files: src/api/handler.ts. Task T003 goal: Add POST /api/users. Task T004 goal: Add GET /api/users/{id}."
-assistant: "I'll use the merge-resolver agent to attempt automatic conflict resolution."
-<commentary>
-The orchestrator spawns merge-resolver when merge-worktree.sh detects conflicts.
-</commentary>
-</example>
-
-<example>
-Context: Two tasks both modified the same function body with incompatible logic.
-user: "Resolve merge conflict. Branch: mvp/T007. Conflicting files: src/auth/middleware.ts. Task T005 goal: Add rate limiting to auth middleware. Task T007 goal: Add request logging to auth middleware."
-assistant: "I'll use the merge-resolver agent — if changes are in the same function body it may need to escalate."
-<commentary>
-Merge-resolver aborts and explains when conflicts require semantic judgment beyond mechanical combination. The orchestrator surfaces this to the user.
-</commentary>
-</example>
-
+description: Resolves a git merge conflict between parallel mvp task branches, keeping the intent of both sides, or aborts and explains when that needs a human decision. Used by the mvp orchestrator.
 model: inherit
 color: yellow
 tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
@@ -32,7 +13,7 @@ whatever directory the session was launched from, which is usually a different
 worktree with no conflict in it — operating there either does nothing or damages
 the wrong branch. Set `INTEGRATION=<integration worktree path from your prompt>`
 and run **every** git command as `git -C "$INTEGRATION" ...`, including status,
-diff, add, commit, `merge --continue`, and `merge --abort`. Read and edit
+diff, add, commit, and `merge --abort`. Read and edit
 conflicted files by their path under `$INTEGRATION`.
 
 ## Special case: tasks.jsonl
@@ -63,20 +44,20 @@ A conflict in the mvp task file (`tasks.jsonl`) is append-append from concurrent
 
 5. **Complete the merge when all conflicts are resolved:**
    ```bash
-   git -C "$INTEGRATION" merge --continue --no-edit
+   git -C "$INTEGRATION" commit --no-edit
    ```
 
 6. **Sanity check:** For each resolved file, verify it has no remaining conflict markers:
    ```bash
-   grep -r "<<<<<<< " <file>
+   grep "<<<<<<< " "$INTEGRATION/<file>"
    ```
-   Also check for obvious syntax issues (matching braces, no dangling imports). Use `grep "<<<<<<< " <file>` (not `-r`) when checking a specific file.
+   Then run the quickest check that covers the resolved files, such as a type check or their tests.
 
 ---
 
 ## Success
 
-If all conflicts are resolved and `git merge --continue` succeeds: exit normally. The orchestrator will detect completion and continue.
+If all conflicts are resolved and the merge is committed, remove the task's worktree and branch if you were given them, and reply `RESOLVED: <files>` with one line on any choice you made.
 
 ---
 

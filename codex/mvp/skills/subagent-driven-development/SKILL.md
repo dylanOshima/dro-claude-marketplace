@@ -1,13 +1,14 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: Use when a feature's tasks are tightly coupled and must run in order, or to execute a document-style plan. For mostly independent tasks use executing-tasks.
 ---
+<plugin-root> is the directory two levels above this SKILL.md.
 
 # Subagent-Driven Development
 
 Execute a task list by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a full-suite verification at the end.
 
-**Task source:** In mvp the task list is the growing `<artifacts_dir>/tasks.jsonl` (resolve via mvp:configuring-mvp; default `docs/mvp`) — execute a feature's tasks in dependency order, treating each task's `goal`, `success_criteria`, and `resources` as the spec. (A document-style plan from `mvp:writing-plans` works the same way.) When the feature's tasks are mostly independent, prefer `mvp:executing-tasks` — the parallel orchestrator; use this skill to burn through the list sequentially in-session when tasks are coupled, the change surface is small, or you want everything in one context.
+**Task source:** In mvp the task list is the growing `<artifacts_dir>/tasks.jsonl` (resolve via mvp:configuring-mvp; default `docs/mvp`) — execute a feature's tasks in dependency order, treating each task's `goal`, `success_criteria`, and `resources` as the spec. The scripts below read a Markdown plan, so first export the feature and use that file as `PLAN_FILE`: `mkdir -p .mvp/sdd && printf '*\n' > .mvp/sdd/.gitignore && python3 <plugin-root>/scripts/tasks.py export <tasks.jsonl> <feature> > .mvp/sdd/<feature>.md`. Close each finished task with `tasks.py set <tasks.jsonl> <id> closed --commit`. (A document-style plan from `mvp:writing-plans` works the same way.) When the feature's tasks are mostly independent, prefer `mvp:executing-tasks` — the parallel orchestrator; use this skill to burn through the list sequentially in-session when tasks are coupled, the change surface is small, or you want everything in one context.
 
 **Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 

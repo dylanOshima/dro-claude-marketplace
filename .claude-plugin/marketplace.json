@@ -75,7 +75,7 @@
       "description": "mvp — fast-flow fork of superpowers with pool-party as the implementation engine: brainstorm → task JSONL → parallel subagent delivery",
       "name": "mvp",
       "source": "./claude/mvp",
-      "version": "6.7.0"
+      "version": "7.0.0"
     },
     {
       "author": {

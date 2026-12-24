@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - and whenever your human partner says to merge, wrap up, or clean up a branch. Merging or wrapping up always ends with the branch, its worktree and the session's temp files deleted.
+description: Use when a branch is ready to integrate, or when the user says to merge, open a PR, wrap up or clean up. Merging or wrapping up also removes the branch, its worktree and the session's temp files.
 ---
 <plugin-root> is the directory two levels above this SKILL.md.
 
@@ -21,7 +21,7 @@ says one of them:
   Steps 6-7 and delete the branch. For a branch with unmerged commits, show the commits and ask
   whether to merge first. Wrap-up never discards unmerged work on its own.
 
-**Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
+If the user has already said how they want it integrated, do that and skip the menu.
 
 ## Step 1: Verify Tests
 
@@ -189,7 +189,7 @@ Step 2, from before that directory change.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`:** Superpowers
+**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`:** mvp
 created this worktree — we own cleanup:
 
 ```bash
@@ -258,20 +258,9 @@ Then report one line per category: what was deleted, and anything kept and why.
 | Already merged + "wrap up" / "clean up" | - | - | - | yes, local + remote, then temp files |
 | Discard (explicit request only) | - | - | - | yes (force) |
 
-## Common Rationalizations
+## Limits
 
-| Excuse | Reality |
-|--------|---------|
-| "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. A green run only proves the tree it ran on. |
-| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait, unless they already said "merge". |
-| "Merged and pushed, so I'm done" | A merge ends with the branch (local and remote), the worktree and the temp files deleted. Report what you removed. |
-| "I'll leave the scratch files in case they're useful" | If it matters, it belongs in the repo or the notes. Delete the rest at wrap-up. |
-| "Wrap-up means delete the branch even with unmerged commits" | Wrap-up never discards unmerged work. Show the commits and ask whether to merge first. |
-| "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
-| "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
-| "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |
-| "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`. Everything else belongs to the host. |
-| "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
-| "The merged-result failure is probably flaky" | A failing merged result stops everything. Branch and worktree stay put while you investigate. |
-| "The base branch is obviously main" | Confirm the fork point or ask. Merging into the wrong base is expensive to undo. |
-| "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |
+- Merge, push and discard are the user's decisions. A push that is rejected means the remote moved: investigate, never force-push unasked.
+- `git worktree remove --force` and `git branch -D` destroy work that exists nowhere else. Use them only after the user confirms.
+- Clean up only worktrees and files this work created. A PR's worktree stays until the PR lands.
+- Test the tree you are integrating. If the merged result fails, leave the branch and worktree in place and investigate.

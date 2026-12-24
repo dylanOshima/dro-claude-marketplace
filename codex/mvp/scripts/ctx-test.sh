@@ -3,7 +3,7 @@
 # Run the project's tests and print only what changes a decision.
 #
 # Usage:
-#   scripts/ctx-test.sh [--max N] [-- TEST_ARGS...]
+#   scripts/ctx-test.sh [-C DIR] [--max N] [-- TEST_ARGS...]
 #
 # Detects the runner (npm/pnpm/yarn, pytest, cargo, go), prints one PASS/FAIL
 # summary line, and on failure the failing names plus a capped tail of output.
@@ -22,6 +22,10 @@ while [[ $# -gt 0 ]]; do
     --max)
       shift
       max_lines="$1"
+      ;;
+    -C)
+      shift
+      cd "$1"
       ;;
     -h | --help)
       usage
@@ -53,6 +57,8 @@ detect_runner() {
   elif [[ -f pyproject.toml || -f pytest.ini || -d tests ]]; then
     if command -v uv >/dev/null 2>&1 && [[ -f uv.lock ]]; then
       printf 'uv run pytest -q'
+    elif ! command -v pytest >/dev/null 2>&1; then
+      printf 'python3 -m unittest'
     else
       printf 'pytest -q'
     fi

@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: Use only when the user asks for a written, document-style implementation plan. The normal route from design to delivery is task-breakdown.
 ---
 
 # Writing Plans

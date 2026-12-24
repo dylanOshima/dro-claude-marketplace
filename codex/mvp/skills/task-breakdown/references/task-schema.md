@@ -79,7 +79,7 @@ Current execution state of the task. One of:
 | `closed` | Task is complete and success criteria have been verified |
 | `blocked` | Cannot proceed due to a failed dependency or external blocker |
 
-The orchestrator updates status to `in_progress` when assigning a task, and to `closed` after merging the completed worktree. The task-executor updates its own task to `closed` in its local copy of the tasks.jsonl before committing.
+The orchestrator is the only writer during a run: it sets `closed` after merging a task's work, or `blocked`. Executors never edit the file, because parallel edits to neighbouring lines conflict at merge. `in_progress` is used by `subagent-driven-development`; the swarm keeps running tasks in memory. Change status with `scripts/tasks.py set`.
 
 ---
 
@@ -94,6 +94,14 @@ How hard the task is, which decides the model that executes it. One of:
 | `high` | Novel logic, coordination, subtle state — wrong approaches are expensive | inherit (session model) |
 
 The mapping is configurable via the `models` key in `.claude/mvp.local.md` (see the configuring-mvp skill). A task without a `complexity` field is treated as `medium`. The orchestrator escalates one tier when re-dispatching a task whose executor got stuck or failed.
+
+---
+
+### `kind` (string, optional)
+
+Set to `"visual"` when the result is mainly judged by looking at it: layout, styling, components, animation, illustration. Leave it out otherwise.
+
+Visual tasks go to the configured visual executor (Codex `gpt-6.3-astra` by default) when a Claude session has T3 Code's `delegate_task`. In every other case they run in the normal swarm, on the session's model.
 
 ---
 
@@ -155,7 +163,7 @@ Do not include:
 
 ## Lifecycle: New Tasks from Sub-Agents
 
-When a task-executor discovers new tasks during implementation, it signals them via the Claude Task metadata field `new_tasks`. Each entry is a partial task object (no `id` or `status` — the orchestrator assigns those):
+When a task-executor discovers new tasks during implementation, it lists them in the `NEW_TASKS` field of its final message. Each entry is a partial task object (no `id` or `status` — the orchestrator assigns those):
 
 ```json
 [
@@ -168,7 +176,7 @@ When a task-executor discovers new tasks during implementation, it signals them 
 ]
 ```
 
-The orchestrator appends these to the tasks.jsonl with sequential IDs and `status: "open"`.
+The orchestrator appends the ones the feature needs with `scripts/tasks.py add`, which assigns IDs and `status: "open"`.
 
 ---
 

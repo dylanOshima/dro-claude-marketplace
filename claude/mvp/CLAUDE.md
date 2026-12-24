@@ -12,7 +12,7 @@ Prototype speed with just enough discipline:
 
 - **The fast flow:** `brainstorming` → `task-breakdown` (spec becomes tasks appended to the
   growing, project-wide `docs/mvp/tasks.jsonl`) → `executing-tasks` (orchestrator + up to 5
-  parallel task-executors in isolated worktrees) → full-suite verification →
+  parallel task-executors in isolated worktrees; visual tasks go to Codex when available) → full-suite verification →
   `finishing-a-development-branch`.
 - **The task file is the plan.** Each task line carries: file-wide sequential `id`, `feature`
   slug, `goal`, verifiable `success_criteria`, `status`, `dependencies`, `resources`. Append-only
@@ -29,13 +29,14 @@ Prototype speed with just enough discipline:
 
 ## Editing rules
 
-- The SessionStart hook (`hooks/session-start`) injects `skills/using-mvp/SKILL.md` — keep that
-  path and the skill's frontmatter `name: using-mvp` in sync.
+- Claude Code and Codex get no session hook. Other harness adapters still inject
+  `skills/using-mvp/SKILL.md`, so keep that path and the frontmatter `name: using-mvp`.
 - Skill cross-references use the `mvp:` namespace. Artifact locations are configurable via
-  `.claude/mvp.local.md` (`artifacts_dir`, default `docs/mvp`) — the `configuring-mvp` skill owns
-  the one-time setup ask and the resolution procedure; skills resolve paths through it and agents
-  receive absolute paths in their prompts.
-- Keep upstream's eval-tuned voice in inherited skills (red-flags tables, "your human partner")
-  unless there's a deliberate reason to change it.
+  `.claude/mvp.local.md` (`artifacts_dir`, default `docs/mvp`); `configuring-mvp` documents every
+  setting and default. Never ask the user to configure anything. Agents receive absolute paths.
+- Write for a capable model: state the goal, the constraint and the reason. No red-flags tables,
+  capitalised commands or step scripts for things the model does well unprompted. Add a rule only
+  after seeing a repeated mistake.
+- Skill descriptions say when a skill helps, and when it does not.
 - After adding/removing skills or agents, update `PLUGIN-MAP.md` and `plugin-map.html`, and the
   marketplace registry at the repo root.
