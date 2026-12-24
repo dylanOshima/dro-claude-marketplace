@@ -1,5 +1,17 @@
 # Superpowers Release Notes
 
+## mvp v7.0.0 (2026-12-22)
+
+Rewritten for models that plan, test and check their own work. The swarm stays; the gates around it go.
+
+- **No session hook, no "1% rule".** Claude Code loads skills by description. `using-mvp` is now a short overview.
+- **One approval instead of one per step.** Small, clear work needs none. Large or ambiguous work gets one design approval, which covers the spec, breakdown and delivery.
+- **Swarm first.** `dispatching-parallel-agents` now covers research, exploration and implementation, mainly to keep the main context small.
+- **Visual lane.** Tasks marked `kind: "visual"` go to Codex (`gpt-6.3-astra`) through T3 Code's `delegate_task` when a Claude session has it. Configurable with `visual_executor`.
+- **The orchestrator works on Codex.** Task worktrees come from `scripts/task-worktree.sh`, always from the feature branch's current commit, instead of harness-specific isolation. Claude-only task metadata and polling are gone.
+- **`scripts/tasks.py`** reads and updates `tasks.jsonl`, so agents no longer load the whole file. Only the orchestrator writes to it, which removes a source of merge conflicts.
+- **TDD, debugging and verification** are short guides. TDD applies to logic, not styling or configuration, and never asks for working code to be deleted.
+
 ## v6.3.0 (2026-08-12)
 
 ### Harness Support

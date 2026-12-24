@@ -1,6 +1,6 @@
 {
   "name": "mvp",
-  "version": "6.7.0",
+  "version": "7.0.0",
   "description": "mvp — fast-flow fork of superpowers with pool-party as the implementation engine: brainstorm → task JSONL → parallel subagent delivery",
   "author": {
     "name": "Jesse Vincent",

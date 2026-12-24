@@ -6,27 +6,25 @@
 
 ## What it is
 
-A fast-flow software development methodology: superpowers' discipline (brainstorming, TDD,
-verification) with pool-party's parallel task delivery replacing document-plan execution, and
-the code-review layer removed — per-task quality gating is each task's verified success
-criteria. After a spec is brainstormed and approved, it is converted into small verifiable
-tasks appended to a **growing, project-wide `docs/mvp/tasks.jsonl`** — each task carrying its
-completion criteria, resources, and the feature it belongs to — and an orchestrator drives
-subagents to deliver them in parallel worktrees.
+A fast-flow development method for capable models: agree a design once, split it into small
+checkable tasks in a **growing, project-wide `docs/mvp/tasks.jsonl`**, and let an orchestrator
+drive subagents that deliver them in parallel worktrees. The swarm keeps the main conversation
+small. Visual tasks can go to a different provider (Codex) from a Claude session in T3 Code.
 
 ## The core loop (the "fast flow")
 
 ```
-idea → brainstorming (spec, docs/mvp/specs/)
-     → using-git-worktrees (isolated worktree BEFORE task generation)
-     → task-breakdown (append tasks to docs/mvp/tasks.jsonl, tagged by feature)
-     → executing-tasks (orchestrator + parallel task-executors in worktrees)
-         ↳ per task: TDD + verified completion criteria; merge-resolver on conflicts
-     → full-suite verification
-     → finishing-a-development-branch (merge / PR / keep / discard + cleanup)
+idea → brainstorming (only if large or ambiguous; one approval; spec in docs/mvp/specs/)
+     → using-git-worktrees (feature branch in its own worktree)
+     → task-breakdown (append tasks to docs/mvp/tasks.jsonl; mark visual ones)
+     → executing-tasks
+         ↳ orchestrator + parallel task-executors for the swarm lane
+         ↳ delegate_task to Codex for the visual lane (Claude in T3 Code)
+     → full test suite, and one real run-through if there is UI
+     → finishing-a-development-branch (merge / PR / keep + cleanup)
 ```
 
-- Small/bounded tasks skip the task file: brainstorm → implement directly with TDD.
+- Small, clear work skips all of this and is done directly.
 - Coupled task lists: `subagent-driven-development` burns through them sequentially in-session
   (fresh implementer subagent per task, internal task review, final full-suite verification).
 - `writing-plans` remains only as an explicit opt-in for document-style plans.
@@ -47,11 +45,12 @@ idea → brainstorming (spec, docs/mvp/specs/)
   happens inside a worktree, so concurrent sessions generating tasks append to their own copies;
   append-append merge conflicts resolve mechanically (keep both, renumber the later feature's IDs).
 - `feature` groups tasks; the orchestrator scopes each run to one feature.
-- `complexity` (`low`/`medium`/`high`, default `medium`) picks the executor's model — defaults
+- `complexity` (`low`/`medium`/`high`, default `medium`) picks the executor's model — on Claude
   `haiku`/`sonnet`/session model, configurable via the `models` map in `.claude/mvp.local.md`;
   the orchestrator escalates one tier when re-dispatching a stuck or failed task.
-- Statuses: `open` / `in_progress` / `closed` / `blocked`. Executors append newly discovered
-  tasks; the file doubles as durable, resumable state and project history.
+- `kind: "visual"` marks tasks judged mainly by looking at them.
+- Statuses: `open` / `in_progress` / `closed` / `blocked`. During a run only the orchestrator (or the
+  main session, for the visual lane between runs) writes the file, through `scripts/tasks.py`.
 - Full schema: `skills/task-breakdown/references/task-schema.md`.
 
 ## Architecture
@@ -60,34 +59,34 @@ idea → brainstorming (spec, docs/mvp/specs/)
 |-----------|----------|---------|
 | Skills library | `skills/` (14 skills) | The methodology |
 | Agents (from pool-party) | `agents/` — orchestrator, task-executor, merge-resolver | The parallel implementation engine |
-| SessionStart hook | `hooks/hooks.json` → `hooks/session-start` | Injects the `using-mvp` bootstrap so skills auto-trigger |
-| Engine scripts | `scripts/check-git.sh`, `scripts/display-dag.py`, `scripts/merge-worktree.sh` | Git preflight, ASCII DAG rendering, worktree merging. `merge-worktree.sh` takes the integration worktree as a required third argument and runs every git command with `git -C` — it must never inherit the caller's cwd, or task branches merge into the default branch (regression-tested in `tests/merge-worktree/`) |
-| Multi-harness adapters | `.codex-plugin/`, `.cursor-plugin/`, etc. (upstream) | Superpowers skills run on 14 harnesses; the mvp swarm agents are Claude Code-specific |
+| Session hook | none in Claude Code or Codex | Skills load by description. `hooks/session-start` remains for the Cursor adapter |
+| Engine scripts | `scripts/tasks.py`, `task-worktree.sh`, `merge-worktree.sh`, `check-git.sh`, `display-dag.py`, `ctx-*.sh` | Query and update tasks without loading the file; create task worktrees from the feature branch's current commit; merge with an explicit integration path, never the caller's cwd. Tested in `tests/task-scripts/` and `tests/merge-worktree/` |
+| Multi-harness adapters | `.codex-plugin/`, `.cursor-plugin/`, etc. (upstream) | Skills run on 14 harnesses; the swarm agents run on Claude Code and Codex |
 | Tests | `tests/` | Plugin infra tests (bootstrap paths updated to `using-mvp`) |
 
 ## Skills (14)
 
 ### Fast flow (default path)
-- **using-mvp** — the bootstrap (renamed from using-superpowers): invoke relevant skills before any response; red-flags table against rationalizing skips; routes "build X" → brainstorming → task-breakdown → executing-tasks.
-- **brainstorming** — Socratic design refinement; saves spec to `docs/mvp/specs/`; hands off to task-breakdown.
-- **task-breakdown** *(from pool-party)* — converts the approved spec into minimal-scope tasks with verifiable completion criteria and self-contained resources, appended to the growing tasks.jsonl; DAG displayed for confirmation.
-- **executing-tasks** *(from pool-party)* — preflight (git check, isolated branch, scope summary) then launches the orchestrator; finishes with full-suite verification and the branch decision gate.
+- **using-mvp** — short overview of which skill fits which situation. Injected only by some non-Claude adapters.
+- **brainstorming** — agrees a design for large or ambiguous work with one approval; saves a spec subagents can build from.
+- **task-breakdown** *(from pool-party)* — splits the design into independent, checkable tasks with a complexity and an optional visual marker. No second approval.
+- **executing-tasks** *(from pool-party)* — runs waves: orchestrator for the swarm lane, `delegate_task` for the visual lane, then full-suite verification.
 
 ### Process / collaboration
-- **configuring-mvp** *(new)* — owns the per-project config `.claude/mvp.local.md` (`artifacts_dir`, default `docs/mvp`): a one-time setup flow asks the user where specs, plans, and tasks.jsonl should live (repo default or custom/absolute path), then every writing skill resolves paths through it. Agents get absolute paths in their prompts and never read the config.
+- **configuring-mvp** — reference for the optional `.claude/mvp.local.md`: `artifacts_dir`, `models`, `visual_executor`. Never asks.
 - **subagent-driven-development** — sequential task-burner: fresh implementer subagent per task from tasks.jsonl (or a plan doc), internal spec+quality task review, final full-suite verification. Use when tasks are coupled; the swarm wins on independent DAGs.
 - **writing-plans** *(opt-in)* — document-style implementation plans for deep design work.
 - **using-git-worktrees** — isolated workspace + clean test baseline.
 - **finishing-a-development-branch** — merge / PR / keep / discard; "merge", "wrap up" or "clean up" also deletes the branch (local + remote), the worktree and session temp files.
-- **dispatching-parallel-agents** — general pattern for independent parallel work.
+- **dispatching-parallel-agents** — when and how to use subagents for any substantial work, mainly to keep the main context small.
 
 ### Quality gates
-- **test-driven-development** — RED-GREEN-REFACTOR; code before tests gets deleted. Enforced inside every task-executor.
-- **verification-before-completion** — evidence before claims, always; the fast flow's final gate.
+- **test-driven-development** — test first for logic and reproducible bugs; not for styling, copy or configuration.
+- **verification-before-completion** — claims tied to what was actually run.
 - **bug-bash** *(manual trigger only)* — browser-flow stress test for web apps (requires Playwright + Chromium): flow audit from code, isolated second-server rig, one Chromium suite per flow, seeded random walk with invariants, API fuzz (no 5xx, no state change). Confirmed bugs are appended to tasks.jsonl as a `bug-bash-YYYY-MM-DD` feature with failing-test success criteria; never auto-invokes — the agent may suggest it once after new UI ships. From the ai-brain runbook `3-resources/testing/browser-flow-stress-test`.
 
 ### Debugging
-- **systematic-debugging** — 4-phase root-cause process (+ bundled techniques and `find-polluter.sh`).
+- **systematic-debugging** — reproduce, narrow, test one explanation, fix the cause (+ bundled techniques and `find-polluter.sh`).
 
 ## Removed from upstream superpowers
 
@@ -100,8 +99,8 @@ idea → brainstorming (spec, docs/mvp/specs/)
 
 ## Agents (3, from pool-party)
 
-- **orchestrator** — reads tasks.jsonl, scopes to one feature, validates the DAG, then loops: assign ready tasks (≤5 concurrent) → merge completed worktrees → resolve conflicts → surface stuck agents → nudge inactive ones. Appends executor-discovered tasks under the same feature.
-- **task-executor** — delivers one task in an isolated worktree using mvp TDD and verification skills; verifies the completion criteria before committing; signals completion (or stuck) via Claude Task metadata, including follow-up tasks discovered.
+- **orchestrator** — runs one feature's DAG: starts ready tasks (≤5 at once), merges results, retries or blocks trouble, returns a short report.
+- **task-executor** — delivers one task in the worktree it is given, checks it, commits, and returns a status block.
 - **merge-resolver** — attempts semantic resolution of merge conflicts between parallel task branches; escalates when judgment is needed.
 
 ## Workflows
@@ -113,17 +112,11 @@ idea → brainstorming (spec, docs/mvp/specs/)
 5. **Bug bash (manual)** — user triggers mvp:bug-bash on a web app → flow suites + random walk + API fuzz → confirmed bugs appended to tasks.jsonl → executing-tasks burns the fix wave.
 6. **Deep-plan work (opt-in)** — brainstorming → writing-plans → subagent-driven-development → finishing-a-development-branch.
 
-## Cross-skill reference counts (mvp: mentions in SKILL.md + agent files)
-
-executing-tasks ×10 · finishing-a-development-branch ×6 · verification-before-completion, task-breakdown ×5 ·
-using-git-worktrees ×4 · writing-plans, test-driven-development, subagent-driven-development ×3 ·
-systematic-debugging, task-executor, merge-resolver ×2 · orchestrator, bug-bash, brainstorming ×1
-
 ## Notable features
 
-- **Auto-triggering** via the SessionStart bootstrap (`using-mvp`) — mandatory workflows, not suggestions.
+- **Few gates**: one design approval for large work, none for small work.
 - **Growing task ledger**: the tasks.jsonl is plan, execution state, resume point, and project history in one file.
-- **Configurable artifact home**: first write in a project asks where documents should live (`.claude/mvp.local.md`, `artifacts_dir`); defaults to in-repo `docs/mvp/` so artifacts version with the code.
-- **Parallelism with discipline**: up to 5 concurrent executors, each in its own worktree, each bound by TDD and verified completion criteria; conflicts resolved semantically or escalated.
+- **Works without setup**: every setting has a default (`configuring-mvp`).
+- **Parallelism**: up to 5 executors at once, each in its own worktree; conflicts resolved semantically or escalated. Runs on Claude Code and Codex.
 - **Complexity-tiered models**: each task's `complexity` rating picks the cheapest model that can deliver it (`low`→haiku, `medium`→sonnet, `high`→session model), with one-tier escalation on retry — a well-specified breakdown makes most tasks cheap.
-- **Provenance**: superpowers v6.3.0 (MIT) + pool-party 0.1.0; inherited skills keep upstream's eval-tuned voice.
+- **Provenance**: superpowers v6.3.0 (MIT) + pool-party 0.1.0; the core skills were rewritten in v7.

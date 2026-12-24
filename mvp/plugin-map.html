@@ -277,23 +277,23 @@
     <!-- CORE WORKFLOW -->
     <section aria-label="Core development workflow" data-reveal>
       <h2>The core loop</h2>
-      <p class="section-intro">The fast flow: spec → tasks → parallel swarm. Each stage auto-triggers when its moment arrives. Document-style plans remain as an explicit opt-in.</p>
+      <p class="section-intro">The fast flow: spec → tasks → parallel swarm. Document-style plans remain as an explicit opt-in.</p>
       <div class="pipeline" style="margin-top: 32px;">
         <div class="pipe-step">
           <div class="pipe-rail"><div class="pipe-dot">1</div><div class="pipe-line"></div></div>
-          <div class="pipe-body"><h3><code>brainstorming</code></h3><p>Socratic refinement before any code — one question at a time, alternatives explored, design presented in digestible sections, spec saved. Optional visual companion UI.</p></div>
+          <div class="pipe-body"><h3><code>brainstorming</code></h3><p>For large or ambiguous work: explore first, ask only what changes the design, present it once, get one approval, save the spec. Small, clear changes skip this.</p></div>
         </div>
         <div class="pipe-step">
           <div class="pipe-rail"><div class="pipe-dot">2</div><div class="pipe-line"></div></div>
-          <div class="pipe-body"><h3><code>task-breakdown</code> <span class="pipe-alt">from pool-party</span></h3><p>An isolated worktree is entered first — concurrent sessions generating tasks each append to their own copy, reconciled at merge. Then the approved spec is converted into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — each with verifiable completion criteria, self-contained resources, dependencies, and its feature tag. The DAG is displayed for confirmation.</p></div>
+          <div class="pipe-body"><h3><code>task-breakdown</code> <span class="pipe-alt">from pool-party</span></h3><p>Splits the design into independent, checkable tasks in the feature’s worktree and appends them to <code>docs/mvp/tasks.jsonl</code> through <code>tasks.py</code>, which validates the graph. Visual tasks are marked <code>kind: "visual"</code>. No second approval.</p></div>
         </div>
         <div class="pipe-step">
           <div class="pipe-rail"><div class="pipe-dot">3</div><div class="pipe-line"></div></div>
-          <div class="pipe-body"><h3><code>executing-tasks</code> <span class="pipe-alt">from pool-party</span></h3><p>Preflight (git check, isolated feature branch, scope summary), then the <strong>orchestrator</strong> agent assigns up to 5 ready tasks to parallel <strong>task-executor</strong> subagents, each in its own worktree; completed branches merge back, conflicts go to the <strong>merge-resolver</strong>.</p></div>
+          <div class="pipe-body"><h3><code>executing-tasks</code> <span class="pipe-alt">from pool-party</span></h3><p>The <strong>orchestrator</strong> agent keeps up to 5 <strong>task-executor</strong> subagents running, each in its own worktree, and merges as they finish; conflicts go to the <strong>merge-resolver</strong>. From Claude in T3 Code, visual tasks go to Codex (<code>gpt-6.3-astra</code>) alongside the swarm.</p></div>
         </div>
         <div class="pipe-step">
           <div class="pipe-rail"><div class="pipe-dot">4</div><div class="pipe-line"></div></div>
-          <div class="pipe-body"><h3><code>test-driven-development</code> + verified criteria</h3><p>Inside every executor: RED → GREEN → REFACTOR, and the task’s named completion criterion is run before commit — no unverified “done”. Newly discovered work is appended to the task file.</p></div>
+          <div class="pipe-body"><h3><code>test-driven-development</code> + verified criteria</h3><p>Each executor tests logic first, looks at visual work in a browser, and runs its task’s criterion before committing. Follow-up work comes back to the orchestrator as new tasks.</p></div>
         </div>
         <div class="pipe-step">
           <div class="pipe-rail"><div class="pipe-dot">5</div><div class="pipe-line"></div></div>
@@ -322,26 +322,26 @@
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">using-mvp</span><span class="tag tag-process">Process</span></div>
-          <p class="skill-desc">The bootstrap (renamed from using-superpowers). Injected at session start: invoke relevant skills <em>before any response</em>; routes “build X” into the fast flow and “keep going” into executing-tasks resume.</p>
+          <p class="skill-desc">A short overview of which skill fits which situation. No longer injected at session start in Claude Code.</p>
           <p class="skill-extras"><strong>Ships:</strong> per-harness tool references (Codex, Pi, Gemini, Antigravity, Hermes)</p>
         </article>
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">brainstorming</span><span class="tag tag-process">Fast flow</span></div>
-          <p class="skill-desc">Socratic design refinement before any creative work. Explores intent, presents designs in sections, saves a spec — then hands off to task-breakdown.</p>
+          <p class="skill-desc">Agrees a design for large or ambiguous work with a single approval, then saves a spec subagents can build from.</p>
           <p class="skill-extras"><strong>Ships:</strong> visual companion (local HTML server), spec-reviewer subagent prompt</p>
         </article>
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">task-breakdown</span><span class="tag tag-process">Fast flow · new</span></div>
-          <p class="skill-desc">Converts the approved spec into minimal-scope tasks appended to the growing task file (default <code>docs/mvp/tasks.jsonl</code>, location configurable at first use) — verifiable completion criteria, self-contained resources, feature tag, a complexity rating (low/medium/high) that picks the executor’s model, and minimal dependencies.</p>
-          <p class="skill-extras"><strong>Ships:</strong> full task-schema reference · ASCII DAG display for confirmation</p>
+          <p class="skill-desc">Turns an agreed design into a wide DAG of checkable tasks, with a complexity rating that picks the model and a <code>visual</code> marker that picks the provider.</p>
+          <p class="skill-extras"><strong>Ships:</strong> full task-schema reference · ASCII DAG display</p>
         </article>
 
         <article class="card skill-card" data-cat="engine">
           <div class="skill-top"><span class="skill-name">executing-tasks</span><span class="tag tag-process">Fast flow · new</span></div>
           <p class="skill-desc">The implementation engine: launches the orchestrator agent, which drives up to 5 parallel task-executors in isolated worktrees — each on the cheapest model its task’s complexity allows (haiku/sonnet/session, escalating one tier on retry) — merges results, and resumes interrupted features from the task file.</p>
-          <p class="skill-extras"><strong>Uses:</strong> orchestrator, task-executor, merge-resolver agents · check-git / display-dag / merge-worktree scripts</p>
+          <p class="skill-extras"><strong>Uses:</strong> orchestrator, task-executor, merge-resolver agents · check-git / tasks / task-worktree / merge-worktree scripts</p>
         </article>
 
         <article class="card skill-card" data-cat="process">
@@ -351,7 +351,7 @@
         </article>
         <article class="card skill-card" data-cat="process">
           <div class="skill-top"><span class="skill-name">configuring-mvp</span><span class="tag tag-process">Config · new</span></div>
-          <p class="skill-desc">Owns <code>.claude/mvp.local.md</code>: a one-time setup asks where specs, plans, and tasks.jsonl should live (repo default <code>docs/mvp/</code> or a custom/absolute path). Every writing skill resolves paths through it; agents receive absolute paths and never read the config.</p>
+          <p class="skill-desc">Documents the optional <code>.claude/mvp.local.md</code>: artifact location, model per complexity, and the visual executor. Never asks; defaults apply without it.</p>
         </article>
 
         <article class="card skill-card" data-cat="process">
@@ -362,7 +362,7 @@
 
         <article class="card skill-card" data-cat="process">
           <div class="skill-top"><span class="skill-name">dispatching-parallel-agents</span><span class="tag tag-process">Process</span></div>
-          <p class="skill-desc">Pattern for fanning out 2+ independent tasks to concurrent subagents when there's no shared state or ordering dependency.</p>
+          <p class="skill-desc">Sends independent work and heavy reading to subagents so the main conversation stays small: research, exploration, implementation, reviews.</p>
         </article>
 
         <article class="card skill-card" data-cat="process">
@@ -377,12 +377,12 @@
 
         <article class="card skill-card" data-cat="quality">
           <div class="skill-top"><span class="skill-name">test-driven-development</span><span class="tag tag-quality">Quality</span></div>
-          <p class="skill-desc">RED-GREEN-REFACTOR: write the failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.</p>
+          <p class="skill-desc">Test first for logic and reproducible bugs. Not for styling, copy or configuration.</p>
           <p class="skill-extras"><strong>Ships:</strong> <code>writing-good-tests.md</code> anti-patterns reference</p>
         </article>
         <article class="card skill-card" data-cat="quality">
           <div class="skill-top"><span class="skill-name">verification-before-completion</span><span class="tag tag-quality">Quality</span></div>
-          <p class="skill-desc">Evidence before assertions, always: run the verification commands and confirm output before claiming anything is complete, fixed, or passing.</p>
+          <p class="skill-desc">Keeps claims tied to what was actually run, including results relayed from subagents.</p>
         </article>
 
         <article class="card skill-card" data-cat="quality">
@@ -393,7 +393,7 @@
 
         <article class="card skill-card" data-cat="debug">
           <div class="skill-top"><span class="skill-name">systematic-debugging</span><span class="tag tag-debug">Debugging</span></div>
-          <p class="skill-desc">4-phase root-cause process invoked before proposing any fix for a bug, test failure, or unexpected behavior.</p>
+          <p class="skill-desc">Find the cause before changing code: reproduce, narrow, test one explanation, fix. Stop after two or three failed fixes.</p>
           <p class="skill-extras"><strong>Ships:</strong> root-cause-tracing, defense-in-depth, condition-based-waiting techniques · <code>find-polluter.sh</code> test-pollution bisect · pressure-test eval scenarios</p>
         </article>
       </div>
@@ -418,7 +418,7 @@
               <span class="wf-chip">full-suite verification</span><span class="wf-arrow">→</span>
               <span class="wf-chip">finishing-a-development-branch</span>
             </div>
-            <p>Idea to merged branch: the spec becomes tasks in the growing tasks.jsonl, delivered by a parallel swarm in isolated worktrees. Small bounded tasks skip the task file: brainstorm, then implement directly with TDD.</p>
+            <p>Idea to merged branch: the spec becomes tasks in the growing tasks.jsonl, delivered by a parallel swarm in isolated worktrees. Small bounded tasks skip the task file: implement directly.</p>
           </div>
         </details>
 
@@ -432,7 +432,7 @@
               <span class="wf-chip">test-driven-development</span><span class="wf-arrow">→</span>
               <span class="wf-chip">verification-before-completion</span>
             </div>
-            <p>Root cause first — four phases before any fix is proposed — then a regression test, then evidence that it's actually fixed.</p>
+            <p>Root cause first, then a regression test, then a check that the original symptom is gone.</p>
           </div>
         </details>
 
@@ -498,12 +498,12 @@
       <h2>Architecture &amp; notable features</h2>
       <div class="arch-grid" style="margin-top: 24px;">
         <article class="card arch-card">
-          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>SessionStart bootstrap</h3>
-          <p>A single hook (<code>hooks/hooks.json</code>) fires on startup, clear, and compact, injecting the <code>using-mvp</code> skill so every other skill auto-triggers. No hook, no methodology — skills would be dead weight on disk.</p>
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>No bootstrap</h3>
+          <p>Claude Code picks skills by their descriptions, so nothing is injected at session start. Adapters for some other harnesses still load <code>using-mvp</code>.</p>
         </article>
         <article class="card arch-card">
           <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>14-harness portability</h3>
-          <p>Adapter manifests for Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Kimi, OpenCode, Pi, Hermes, Devin, Antigravity, Factory Droid, and Grok Build — the superpowers skills run everywhere, though the mvp swarm agents (orchestrator, task-executor, merge-resolver) are Claude Code-specific.</p>
+          <p>Adapter manifests for Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Kimi, OpenCode, Pi, Hermes, Devin, Antigravity, Factory Droid, and Grok Build — the superpowers skills run everywhere, and the mvp swarm agents (orchestrator, task-executor, merge-resolver) run on Claude Code and Codex.</p>
         </article>
         <article class="card arch-card">
           <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Trimmed for speed</h3>
